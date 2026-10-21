@@ -1,7 +1,7 @@
 /**
  * Configurations used the application.
  */
-export const CLIENT_APP_VERSION = "2.4.2";
+export const CLIENT_APP_VERSION = "2.5.0";
 
 // Stores
 export class Stores {
