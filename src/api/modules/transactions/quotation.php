@@ -700,6 +700,13 @@ class Quotations {
     }
 
     /**
+     * This method will 
+     */
+    private static function process_order_file(string $filename) {
+
+    }
+
+    /**
      * This method will process quotations.
      * @param data
      * @return array
