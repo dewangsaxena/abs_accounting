@@ -156,6 +156,116 @@ const ConvertQuoteModal = ({ isOpen, onClose }: ModalProp) => {
 };
 
 /**
+ * This component Shows Modal to Upload Client Order.
+ * @param isOpen
+ * @param onClose
+ * @returns
+ */
+const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
+  const [quotations, setQuotations] = useState<string>("");
+
+  // Status
+  const [status, setStatus] = useState<boolean>(false);
+
+  // Convert
+  const __convert = async (quotations: string) => {
+    let payload = {
+      transactionType: TRANSACTION_TYPES["SI"],
+      quotations: quotations,
+    };
+    return await httpService.fetch(payload, "convert_quote_to_invoice");
+  };
+
+  const toast = useToast();
+
+  // Convert
+  const convert = () => {
+    setStatus(true);
+    __convert(quotations.trim())
+      .then((res: any) => {
+        let result: APIResponse = res.data;
+        if (result.status === true) {
+          showToast(
+            toast,
+            true,
+            "Successfully Converted Quotation into Sales Invoice."
+          );
+        } else {
+          showToast(toast, false, result.message || UNKNOWN_SERVER_ERROR_MSG);
+          setStatus(false);
+        }
+      })
+      .catch((err: any) => {
+        setStatus(false);
+        showToast(toast, false, err.message);
+      });
+  };
+
+  const __onClose = () => {
+    setStatus(false);
+    onClose();
+  };
+
+  return (
+    <Modal
+      size="3xl"
+      closeOnOverlayClick={false}
+      isOpen={isOpen}
+      onClose={__onClose}
+    >
+      <ModalOverlay />
+      <ModalContent>
+        <ModalHeader>
+          <_Label
+            fontSize="0.8em"
+            letterSpacing={2}
+            textTransform={"uppercase"}
+          >
+            Convert Quotations To Invoices.
+          </_Label>
+        </ModalHeader>
+        <ModalCloseButton />
+        <ModalBody pb={6}>
+          <_Input
+            fontFamily={numberFont}
+            placeholder="Quotation ID. eg: 10007"
+            type="text"
+            fontSize="0.8em"
+            letterSpacing={2}
+            onBlur={(event: any) => {
+              setQuotations(event.target.value.trim());
+            }}
+          ></_Input>
+        </ModalBody>
+        <ModalFooter>
+          <HStack spacing={5}>
+            <Box>
+              <_Button
+                isDisabled={status}
+                color="#3CB371"
+                icon={<SiConvertio color="#3CB371" />}
+                label="Convert"
+                onClick={convert}
+                fontSize="1.2em"
+              ></_Button>
+            </Box>
+            <Box>
+              <_Button
+                color="red"
+                icon={<IoIosCloseCircle color="red" />}
+                label="Close"
+                onClick={__onClose}
+                fontSize="1.2em"
+              ></_Button>
+            </Box>
+          </HStack>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
+  );
+};
+
+/**
  * This component Shows Modal to Transfer Invoice Items to Store.
  * @param isOpen
  * @param onClose
@@ -299,6 +409,13 @@ const CustomerAndSales = () => {
     onOpen: convertOpen,
     onClose: convertOnClose,
   } = useDisclosure();
+
+  const {
+    isOpen: uploadIsOpen,
+    onOpen: uploadOpen,
+    onClose: uploadOnClose,
+  } = useDisclosure();
+
   return (
     <>
       <CanvasGrid>
@@ -470,6 +587,24 @@ const CustomerAndSales = () => {
                 label: "Transfer",
                 onClick: () => {
                   if (systemConfigMode === MODE_PARTS) transferInvOpen();
+                },
+              },
+            ]}
+          ></ActionGroup>
+        </Box>
+
+        <ActionGroupDivider count={2} />
+
+        <Box visibility={systemConfigMode === MODE_WASH ? "hidden" : "visible"}>
+          <ActionGroup
+            elementWidth={150}
+            title="ORDER"
+            actions={[
+              {
+                icon: <SiConvertio color={iconColor} />,
+                label: "Import",
+                onClick: () => {
+                  if (systemConfigMode === MODE_PARTS) convertOpen();
                 },
               },
             ]}
