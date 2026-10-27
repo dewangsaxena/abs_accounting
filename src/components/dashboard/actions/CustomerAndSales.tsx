@@ -410,12 +410,6 @@ const CustomerAndSales = () => {
     onClose: convertOnClose,
   } = useDisclosure();
 
-  const {
-    isOpen: uploadIsOpen,
-    onOpen: uploadOpen,
-    onClose: uploadOnClose,
-  } = useDisclosure();
-
   return (
     <>
       <CanvasGrid>
