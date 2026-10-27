@@ -7,7 +7,7 @@ import { MdOutlineRequestQuote } from "react-icons/md";
 import { CiReceipt, CiSearch } from "react-icons/ci";
 import { GiReceiveMoney, GiPayMoney } from "react-icons/gi";
 import { ActionGroup, ActionGroupDivider, CanvasGrid } from "./Shared";
-import { iconColor, numberFont } from "../../../shared/style";
+import { AutoSuggestStyle, iconColor, numberFont } from "../../../shared/style";
 import { SiConvertio } from "react-icons/si";
 import { BiTransferAlt } from "react-icons/bi";
 import {
@@ -28,6 +28,7 @@ import { useState } from "react";
 import { IoIosCloseCircle } from "react-icons/io";
 import { APIResponse, HTTPService } from "../../../service/api-client";
 import {
+  AUTO_SUGGEST_MIN_INPUT_LENGTH,
   MODE_PARTS,
   MODE_WASH,
   Stores,
@@ -35,7 +36,9 @@ import {
   UNKNOWN_SERVER_ERROR_MSG,
   systemConfigMode,
 } from "../../../shared/config";
-import { showToast } from "../../../shared/functions";
+import { buildSearchListForClient, showToast } from "../../../shared/functions";
+import { ClientDetails, clientStore } from "../../client/store";
+import AutoSuggest from "react-autosuggest";
 
 interface ModalProp {
   isOpen: any;
@@ -162,10 +165,38 @@ const ConvertQuoteModal = ({ isOpen, onClose }: ModalProp) => {
  * @returns
  */
 const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
-  const [quotations, setQuotations] = useState<string>("");
+  const [selectedClient, setSelectedClient] = useState<string>("");
+  const [clientSuggestions, setClientSuggestions] = useState<any>([]);
+
+  // Client Detail Store
+    const {
+      fetch,
+    } = clientStore();
+
+  // Select Load options
+  const loadOptions = (searchTerm: string) => {
+      fetch(searchTerm, false)
+      .then((res: any) => {
+        let response: APIResponse<ClientDetails[]> = res.data;
+        if (response.status === true)
+            setClientSuggestions(buildSearchListForClient(response.data));
+        else
+          showToast(
+            toast,
+            false,
+            response.message || UNKNOWN_SERVER_ERROR_MSG
+          );
+      })
+      .catch((err: any) => {
+        showToast(toast, false, err.message);
+      });
+  };
 
   // Status
   const [status, setStatus] = useState<boolean>(false);
+
+  // States
+    const [loadingState, setLoadingState] = useState(false);
 
   // Convert
   const __convert = async (quotations: string) => {
@@ -180,31 +211,37 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
 
   // Convert
   const convert = () => {
-    setStatus(true);
-    __convert(quotations.trim())
-      .then((res: any) => {
-        let result: APIResponse = res.data;
-        if (result.status === true) {
-          showToast(
-            toast,
-            true,
-            "Successfully Converted Quotation into Sales Invoice."
-          );
-        } else {
-          showToast(toast, false, result.message || UNKNOWN_SERVER_ERROR_MSG);
-          setStatus(false);
-        }
-      })
-      .catch((err: any) => {
-        setStatus(false);
-        showToast(toast, false, err.message);
-      });
+    // setStatus(true);
+    // __convert(quotations.trim())
+    //   .then((res: any) => {
+    //     let result: APIResponse = res.data;
+    //     if (result.status === true) {
+    //       showToast(
+    //         toast,
+    //         true,
+    //         "Successfully Converted Quotation into Sales Invoice."
+    //       );
+    //     } else {
+    //       showToast(toast, false, result.message || UNKNOWN_SERVER_ERROR_MSG);
+    //       setStatus(false);
+    //     }
+    //   })
+    //   .catch((err: any) => {
+    //     setStatus(false);
+    //     showToast(toast, false, err.message);
+    //   });
   };
 
   const __onClose = () => {
     setStatus(false);
     onClose();
   };
+
+  // Client Select
+    const onClientSelect = (selectedClient: any) => {
+      console.log(selectedClient);
+      // setDetails(selectedClient.value);
+    };
 
   return (
     <Modal
@@ -221,21 +258,52 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
             letterSpacing={2}
             textTransform={"uppercase"}
           >
-            Convert Quotations To Invoices.
+            Upload CSV to Create Quotation.
           </_Label>
         </ModalHeader>
         <ModalCloseButton />
         <ModalBody pb={6}>
-          <_Input
-            fontFamily={numberFont}
-            placeholder="Quotation ID. eg: 10007"
-            type="text"
-            fontSize="0.8em"
-            letterSpacing={2}
-            onBlur={(event: any) => {
-              setQuotations(event.target.value.trim());
-            }}
-          ></_Input>
+          <AutoSuggest
+                                  suggestions={clientSuggestions}
+                                  onSuggestionsClearRequested={() =>
+                                    setClientSuggestions([])
+                                  }
+                                  onSuggestionsFetchRequested={({ value }) => {
+                                    if (value.length < AUTO_SUGGEST_MIN_INPUT_LENGTH)
+                                      return;
+                                    loadOptions(value);
+                                    setLoadingState(false);
+                                  }}
+                                  onSuggestionSelected={(_: any, { suggestionIndex }) => {
+                                    onClientSelect(clientSuggestions[suggestionIndex]);
+                                    // setInputDisable(false);
+                                  }}
+                                  getSuggestionValue={(suggestion: any) => {
+                                    return `${suggestion.value.primaryDetails.name}`;
+                                  }}
+                                  renderSuggestion={(suggestion: any) => (
+                                    <span>&nbsp;{suggestion.label}</span>
+                                  )}
+                                  inputProps={{
+                                    style: {
+                                      width: "100%",
+                                      ...AutoSuggestStyle,
+                                    },
+                                    placeholder:
+                                      `Search clients...` +
+                                      (AUTO_SUGGEST_MIN_INPUT_LENGTH > 1
+                                        ? `(min ${AUTO_SUGGEST_MIN_INPUT_LENGTH} chars)`
+                                        : ""),
+                                    value: selectedClient,
+                                    onChange: (_, { newValue }) => {
+                                      setSelectedClient(newValue);
+                                      if (newValue.trim() === "") {
+                                        setLoadingState(true);
+                                      }
+                                    },
+                                  }}
+                                  highlightFirstSuggestion={true}
+                                ></AutoSuggest>
         </ModalBody>
         <ModalFooter>
           <HStack spacing={5}>
@@ -408,6 +476,12 @@ const CustomerAndSales = () => {
     isOpen: convertIsOpen,
     onOpen: convertOpen,
     onClose: convertOnClose,
+  } = useDisclosure();
+
+  const {
+    isOpen: uploadCSVIsOpen,
+    onOpen: uploadCSVOnOpen,
+    onClose: uploadCSVOnClose,
   } = useDisclosure();
 
   return (
@@ -598,7 +672,7 @@ const CustomerAndSales = () => {
                 icon: <SiConvertio color={iconColor} />,
                 label: "Import",
                 onClick: () => {
-                  if (systemConfigMode === MODE_PARTS) convertOpen();
+                  if (systemConfigMode === MODE_PARTS) uploadCSVOnOpen();
                 },
               },
             ]}
@@ -627,13 +701,13 @@ const CustomerAndSales = () => {
             ]}
           ></ActionGroup>
         </Box> */}
+        <TransferInvoiceToStore
+          isOpen={transferInvIsOpen}
+          onClose={transferInvOnClose}
+        />
+        <ConvertQuoteModal isOpen={convertIsOpen} onClose={convertOnClose} />
+        <UploadClientOrder isOpen={uploadCSVIsOpen} onClose={uploadCSVOnClose}/>
       </CanvasGrid>
-
-      <TransferInvoiceToStore
-        isOpen={transferInvIsOpen}
-        onClose={transferInvOnClose}
-      />
-      <ConvertQuoteModal isOpen={convertIsOpen} onClose={convertOnClose} />
     </>
   );
 };
