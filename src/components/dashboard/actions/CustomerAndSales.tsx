@@ -312,8 +312,8 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
                 isDisabled={status}
                 color="#3CB371"
                 icon={<SiConvertio color="#3CB371" />}
-                label="Convert"
-                onClick={convert}
+                label="Upload"
+                onClick={upload}
                 fontSize="1.2em"
               ></_Button>
             </Box>
