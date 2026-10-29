@@ -171,6 +171,7 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
   // Client Detail Store
     const {
       fetch,
+      setDetails
     } = clientStore();
 
   // Select Load options
@@ -239,8 +240,7 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
 
   // Client Select
     const onClientSelect = (selectedClient: any) => {
-      console.log(selectedClient);
-      // setDetails(selectedClient.value);
+      setDetails(selectedClient.value);
     };
 
   return (
@@ -264,46 +264,46 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
         <ModalCloseButton />
         <ModalBody pb={6}>
           <AutoSuggest
-                                  suggestions={clientSuggestions}
-                                  onSuggestionsClearRequested={() =>
-                                    setClientSuggestions([])
-                                  }
-                                  onSuggestionsFetchRequested={({ value }) => {
-                                    if (value.length < AUTO_SUGGEST_MIN_INPUT_LENGTH)
-                                      return;
-                                    loadOptions(value);
-                                    setLoadingState(false);
-                                  }}
-                                  onSuggestionSelected={(_: any, { suggestionIndex }) => {
-                                    onClientSelect(clientSuggestions[suggestionIndex]);
-                                    // setInputDisable(false);
-                                  }}
-                                  getSuggestionValue={(suggestion: any) => {
-                                    return `${suggestion.value.primaryDetails.name}`;
-                                  }}
-                                  renderSuggestion={(suggestion: any) => (
-                                    <span>&nbsp;{suggestion.label}</span>
-                                  )}
-                                  inputProps={{
-                                    style: {
-                                      width: "100%",
-                                      ...AutoSuggestStyle,
-                                    },
-                                    placeholder:
-                                      `Search clients...` +
-                                      (AUTO_SUGGEST_MIN_INPUT_LENGTH > 1
-                                        ? `(min ${AUTO_SUGGEST_MIN_INPUT_LENGTH} chars)`
-                                        : ""),
-                                    value: selectedClient,
-                                    onChange: (_, { newValue }) => {
-                                      setSelectedClient(newValue);
-                                      if (newValue.trim() === "") {
-                                        setLoadingState(true);
-                                      }
-                                    },
-                                  }}
-                                  highlightFirstSuggestion={true}
-                                ></AutoSuggest>
+            suggestions={clientSuggestions}
+            onSuggestionsClearRequested={() =>
+              setClientSuggestions([])
+            }
+            onSuggestionsFetchRequested={({ value }) => {
+              if (value.length < AUTO_SUGGEST_MIN_INPUT_LENGTH)
+                return;
+              loadOptions(value);
+              setLoadingState(false);
+            }}
+            onSuggestionSelected={(_: any, { suggestionIndex }) => {
+              onClientSelect(clientSuggestions[suggestionIndex]);
+              // setInputDisable(false);
+            }}
+            getSuggestionValue={(suggestion: any) => {
+              return `${suggestion.value.primaryDetails.name}`;
+            }}
+            renderSuggestion={(suggestion: any) => (
+              <span>&nbsp;{suggestion.label}</span>
+            )}
+            inputProps={{
+              style: {
+                width: "100%",
+                ...AutoSuggestStyle,
+              },
+              placeholder:
+                `Search clients...` +
+                (AUTO_SUGGEST_MIN_INPUT_LENGTH > 1
+                  ? `(min ${AUTO_SUGGEST_MIN_INPUT_LENGTH} chars)`
+                  : ""),
+              value: selectedClient,
+              onChange: (_, { newValue }) => {
+                setSelectedClient(newValue);
+                if (newValue.trim() === "") {
+                  setLoadingState(true);
+                }
+              },
+            }}
+          highlightFirstSuggestion={true}
+        ></AutoSuggest>
         </ModalBody>
         <ModalFooter>
           <HStack spacing={5}>
