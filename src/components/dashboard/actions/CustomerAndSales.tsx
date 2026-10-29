@@ -199,8 +199,8 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
   // States
     const [loadingState, setLoadingState] = useState(false);
 
-  // Convert
-  const __convert = async (quotations: string) => {
+  // Upload
+  const __upload = async (quotations: string) => {
     let payload = {
       transactionType: TRANSACTION_TYPES["SI"],
       quotations: quotations,
@@ -210,8 +210,8 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
 
   const toast = useToast();
 
-  // Convert
-  const convert = () => {
+  // Upload
+  const upload = () => {
     // setStatus(true);
     // __convert(quotations.trim())
     //   .then((res: any) => {
