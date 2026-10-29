@@ -13,6 +13,7 @@ import { BiTransferAlt } from "react-icons/bi";
 import {
   Box,
   HStack,
+  Input,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -22,6 +23,7 @@ import {
   ModalOverlay,
   useDisclosure,
   useToast,
+  VStack,
 } from "@chakra-ui/react";
 import { _Button, _Input, _Label, _Select } from "../../../shared/Components";
 import { useState } from "react";
@@ -166,6 +168,8 @@ const ConvertQuoteModal = ({ isOpen, onClose }: ModalProp) => {
  */
 const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
   const [selectedClient, setSelectedClient] = useState<string>("");
+  const [isClientSelected, setIsClientSelected] = useState<Boolean>(false);
+  const [inputDisable, setInputDisable] = useState<boolean>(true);
   const [clientSuggestions, setClientSuggestions] = useState<any>([]);
 
   // Client Detail Store
@@ -239,9 +243,30 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
   };
 
   // Client Select
-    const onClientSelect = (selectedClient: any) => {
-      setDetails(selectedClient.value);
-    };
+  const onClientSelect = (selectedClient: any) => {
+    setDetails(selectedClient.value);
+    setIsClientSelected(true);
+    setInputDisable(false);
+  };
+
+  // File Input Key
+  const [fileInputKey, setFileInputKey] = useState<number>(0);
+  const [selectedFiles, setSelectedFiles] = useState<any>(null);
+
+  /**
+   * Verify File
+   * 
+   * @param fileName
+   */
+  const verifyFile = (fileName: String) => {
+    const extension: string = fileName.split(".").reverse()[0].toUpperCase();
+    if(extension !== "CSV") {
+      showToast(toast, false, "Only CSV file is accepted.");
+      setSelectedFiles(null);
+      setFileInputKey(fileInputKey + 1);
+      return;
+    }
+  }
 
   return (
     <Modal
@@ -263,53 +288,67 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
         </ModalHeader>
         <ModalCloseButton />
         <ModalBody pb={6}>
-          <AutoSuggest
-            suggestions={clientSuggestions}
-            onSuggestionsClearRequested={() =>
-              setClientSuggestions([])
-            }
-            onSuggestionsFetchRequested={({ value }) => {
-              if (value.length < AUTO_SUGGEST_MIN_INPUT_LENGTH)
-                return;
-              loadOptions(value);
-              setLoadingState(false);
-            }}
-            onSuggestionSelected={(_: any, { suggestionIndex }) => {
-              onClientSelect(clientSuggestions[suggestionIndex]);
-              // setInputDisable(false);
-            }}
-            getSuggestionValue={(suggestion: any) => {
-              return `${suggestion.value.primaryDetails.name}`;
-            }}
-            renderSuggestion={(suggestion: any) => (
-              <span>&nbsp;{suggestion.label}</span>
-            )}
-            inputProps={{
-              style: {
-                width: "100%",
-                ...AutoSuggestStyle,
-              },
-              placeholder:
-                `Search clients...` +
-                (AUTO_SUGGEST_MIN_INPUT_LENGTH > 1
-                  ? `(min ${AUTO_SUGGEST_MIN_INPUT_LENGTH} chars)`
-                  : ""),
-              value: selectedClient,
-              onChange: (_, { newValue }) => {
-                setSelectedClient(newValue);
-                if (newValue.trim() === "") {
-                  setLoadingState(true);
-                }
-              },
-            }}
-          highlightFirstSuggestion={true}
-        ></AutoSuggest>
+          <Box width="100%">
+            <VStack width="100%">
+              <Box width="100%">
+                <AutoSuggest
+              suggestions={clientSuggestions}
+              onSuggestionsClearRequested={() =>
+                setClientSuggestions([])
+              }
+              onSuggestionsFetchRequested={({ value }) => {
+                if (value.length < AUTO_SUGGEST_MIN_INPUT_LENGTH)
+                  return;
+                loadOptions(value);
+                setLoadingState(false);
+              }}
+              onSuggestionSelected={(_: any, { suggestionIndex }) => {
+                onClientSelect(clientSuggestions[suggestionIndex]);
+              }}
+              getSuggestionValue={(suggestion: any) => {
+                return `${suggestion.value.primaryDetails.name}`;
+              }}
+              renderSuggestion={(suggestion: any) => (
+                <span>&nbsp;{suggestion.label}</span>
+              )}
+              inputProps={{
+                style: {
+                  width: "100%",
+                  ...AutoSuggestStyle,
+                },
+                placeholder:
+                  `Search clients...` +
+                  (AUTO_SUGGEST_MIN_INPUT_LENGTH > 1
+                    ? `(min ${AUTO_SUGGEST_MIN_INPUT_LENGTH} chars)`
+                    : ""),
+                value: selectedClient,
+                onChange: (_, { newValue }) => {
+                  setSelectedClient(newValue);
+                  if (newValue.trim() === "") {
+                    setLoadingState(true);
+                  }
+                },
+              }}
+            highlightFirstSuggestion={true}
+          ></AutoSuggest>
+              </Box>
+
+          {isClientSelected && 
+            <Box width="100%" marginTop={5}>
+              <Input padding={0} margin={0} key={fileInputKey} variant="outline" size="sm" type="file" multiple={false} name="file" border={"none"} onChange={(event: any) => {
+              setSelectedFiles(event.target.files);
+              verifyFile(event.target.files[0].name);
+            }}></Input>
+            </Box>
+          }
+          </VStack>
+        </Box>
         </ModalBody>
         <ModalFooter>
           <HStack spacing={5}>
             <Box>
               <_Button
-                isDisabled={status}
+                isDisabled={inputDisable || status}
                 color="#3CB371"
                 icon={<SiConvertio color="#3CB371" />}
                 label="Upload"
