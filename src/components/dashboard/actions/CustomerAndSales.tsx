@@ -175,7 +175,8 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
   // Client Detail Store
     const {
       fetch,
-      setDetails
+      setDetails,
+      uploadCSV,
     } = clientStore();
 
   // Select Load options
@@ -201,40 +202,36 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
   const [status, setStatus] = useState<boolean>(false);
 
   // States
-    const [loadingState, setLoadingState] = useState(false);
+  const [loadingState, setLoadingState] = useState(false);
 
-  // Upload
-  const __upload = async (quotations: string) => {
-    let payload = {
-      transactionType: TRANSACTION_TYPES["SI"],
-      quotations: quotations,
-    };
-    return await httpService.fetch(payload, "convert_quote_to_invoice");
-  };
-
+  // Toast Handle
   const toast = useToast();
 
-  // Upload
-  const upload = () => {
-    // setStatus(true);
-    // __convert(quotations.trim())
-    //   .then((res: any) => {
-    //     let result: APIResponse = res.data;
-    //     if (result.status === true) {
-    //       showToast(
-    //         toast,
-    //         true,
-    //         "Successfully Converted Quotation into Sales Invoice."
-    //       );
-    //     } else {
-    //       showToast(toast, false, result.message || UNKNOWN_SERVER_ERROR_MSG);
-    //       setStatus(false);
-    //     }
-    //   })
-    //   .catch((err: any) => {
-    //     setStatus(false);
-    //     showToast(toast, false, err.message);
-    //   });
+    // File Input Key
+  const [fileInputKey, setFileInputKey] = useState<number>(0);
+  const [selectedFiles, setSelectedFiles] = useState<any>(null);
+
+  // Upload Handler
+  const uploadHandler = () => {
+    setStatus(true);
+    uploadCSV(selectedFiles)
+      .then((res: any) => {
+        let result: APIResponse = res.data;
+        if (result.status === true) {
+          showToast(
+            toast,
+            true,
+            "Successfully Processed Order File."
+          );
+        } else {
+          showToast(toast, false, result.message || UNKNOWN_SERVER_ERROR_MSG);
+          setStatus(false);
+        }
+      })
+      .catch((err: any) => {
+        setStatus(false);
+        showToast(toast, false, err.message);
+      });
   };
 
   const __onClose = () => {
@@ -248,10 +245,6 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
     setIsClientSelected(true);
     setInputDisable(false);
   };
-
-  // File Input Key
-  const [fileInputKey, setFileInputKey] = useState<number>(0);
-  const [selectedFiles, setSelectedFiles] = useState<any>(null);
 
   /**
    * Verify File
@@ -348,11 +341,11 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
           <HStack spacing={5}>
             <Box>
               <_Button
-                isDisabled={inputDisable || status}
+                // isDisabled={inputDisable || status}
                 color="#3CB371"
                 icon={<SiConvertio color="#3CB371" />}
                 label="Upload"
-                onClick={upload}
+                onClick={uploadHandler}
                 fontSize="1.2em"
               ></_Button>
             </Box>

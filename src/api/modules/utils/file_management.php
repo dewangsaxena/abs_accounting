@@ -11,9 +11,6 @@ define('UPLOAD_DIRECTORY', "{$_SERVER['DOCUMENT_ROOT']}/tmp/");
  */
 class FileManagement {
 
-    // Tags
-    public const TAG_UPLOAD = 'fm_upload';
-
     private const MAX_RETRY_COUNT = 20;
     private const MAX_FILE_SIZE = 5_242_880;
     private const MAX_FILE_SIZE_IN_MB = self::MAX_FILE_SIZE / 1_048_576;
@@ -35,6 +32,7 @@ class FileManagement {
      * @return array
      */
     public static function upload(array $files): array {
+
         // File paths
         $file_paths = [];
 

@@ -3,6 +3,7 @@ import { HTTPService } from "../../service/api-client";
 import { Prices } from "../inventory/itemStore";
 import { CLIENT_APP_VERSION, DEFAULT_PROFIT_MARGIN_KEY } from "../../shared/config";
 import { ProfitMarginIndex } from "../inventory/profitMarginStore";
+import { getAttributeFromSession } from "../../shared/functions";
 
 // Http Service
 const httpService = new HTTPService();
@@ -424,16 +425,11 @@ export const clientStore = create<ClientStore>((set, get) => ({
 
     // Action
     formData.append('action', 'client_upload_csv');
-
-    let objectData: {[key: string | number]: any} = {
-      id: get().id,
-      csrf_token: localStorage.getItem("CSRFToken"),
-      session_id: localStorage.getItem("sessionID"),
-      session_token: localStorage.getItem("sessionToken"),
-      app_version: CLIENT_APP_VERSION,
-    }
-    let objectDataJSON: string = JSON.stringify(objectData);
-    formData.append("objectDataJSON", objectDataJSON);
+    formData.append('csrf_token', localStorage.getItem("csrfToken") || "");
+    formData.append('session_id', getAttributeFromSession("sessionId"));
+    formData.append('session_token', getAttributeFromSession("sessionToken"));
+    formData.append('app_version', CLIENT_APP_VERSION);
+    formData.append("client_id", get().id?.toString() || "");
     return httpService.multiPartData(formData);
   }
 }));

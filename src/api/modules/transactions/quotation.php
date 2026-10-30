@@ -3,9 +3,13 @@ require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/config/configurations.php";
 require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/config/database.php";
 require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/config/validate.php";
 require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/config/utils.php";
+require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/modules/utils/file_management.php";
 require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/modules/transactions/shared.php";
 
 class Quotations {
+
+    // Upload CSV for processing order.
+    public const UPLOAD_CSV = 'client_upload_csv';
 
     // Items Keys in JSON
     private const ITEM_KEYS = [
@@ -700,10 +704,19 @@ class Quotations {
     }
 
     /**
-     * This method will 
+     * This method will process order file.
+     * 
+     * @param client_id
+     * @param files
+     * @return array
      */
-    private static function process_order_file(string $filename) {
+    public static function process_order_file(int $client_id, array $files) {
 
+        if(!isset($files['files']['tmp_name'][0])) return ['status' => false, 'data' => 'Invalid File.'];
+
+        // Read File 
+        $file_content = file_get_contents($files['files']['tmp_name'][0]);
+        return ['status' => true, 'data' => ['msg' => $file_content]];
     }
 
     /**
