@@ -223,6 +223,9 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
             true,
             "Successfully Processed Order File."
           );
+
+          setSelectedClient("");
+          setIsClientSelected(false);
         } else {
           showToast(toast, false, result.message || UNKNOWN_SERVER_ERROR_MSG);
           setStatus(false);
@@ -341,7 +344,7 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
           <HStack spacing={5}>
             <Box>
               <_Button
-                isDisabled={inputDisable || status}
+                isDisabled={inputDisable || status || !isClientSelected}
                 color="#3CB371"
                 icon={<SiConvertio color="#3CB371" />}
                 label="Upload"
