@@ -21,6 +21,7 @@ class Client {
     public const ADD = 'client_add';
     public const UPDATE = 'client_update';
     public const FETCH = 'client_fetch';
+    public const UPLOAD_CSV = 'client_upload_csv';
 
     /**
      * Self Client WhiteList

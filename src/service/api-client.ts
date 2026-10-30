@@ -88,4 +88,20 @@ export class HTTPService {
     payload["action"] = action;
     return await this.api<T>(payload);
   }
+
+  /**
+   * This method will send multi part form data.
+   * @param fileData 
+   * @returns Promise<any>
+   */
+  public async multiPartData(
+    multiPartData: any
+  ): Promise<any> {
+    return axios({
+      method: 'POST',
+      url: `${APP_HOST}/api.php`,
+      data: multiPartData,
+      headers: {'Content-Type': 'multipart/form-data'},
+    });
+  }
 }
