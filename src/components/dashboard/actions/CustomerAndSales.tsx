@@ -341,7 +341,7 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
           <HStack spacing={5}>
             <Box>
               <_Button
-                // isDisabled={inputDisable || status}
+                isDisabled={inputDisable || status}
                 color="#3CB371"
                 icon={<SiConvertio color="#3CB371" />}
                 label="Upload"
