@@ -701,7 +701,7 @@ const CustomerAndSales = () => {
         <Box visibility={systemConfigMode === MODE_WASH ? "hidden" : "visible"}>
           <ActionGroup
             elementWidth={150}
-            title="ORDER"
+            title="CREATE ORDER"
             actions={[
               {
                 icon: <SiConvertio color={iconColor} />,
