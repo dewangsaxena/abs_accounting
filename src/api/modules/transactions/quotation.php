@@ -715,8 +715,11 @@ class Quotations {
         $details = [];
 
         // Fetch Parts Details by Identifier
-
-
+        // foreach($ordered_parts as $parts) {
+        //     $details[]= [
+        //         'itemId'
+        //     ]
+        // }
         return $details;
     }
 
@@ -760,12 +763,16 @@ class Quotations {
             $standard_discount = $client_details['standardDiscount'];
             $custom_selling_price_for_items = $client_details['customSellingPriceForItems'][$store_id] ?? [];
             $standard_profit_margins = $client_details['standardProfitMargins'];
+            $disable_federal_taxes = $client_details['disableFederalTaxes'];
+            $disable_provincial_taxes = $client_details['disableProvincialTaxes'];
 
             // Reset 
             $client_details = [];
             $client_details['standard_discount'] = $standard_discount;
             $client_details['custom_selling_price_for_items'] = $custom_selling_price_for_items;
             $client_details['standard_profit_margins'] = $standard_profit_margins;
+            $client_details['disable_federal_taxes'] = $disable_federal_taxes;
+            $client_details['disable_provincial_taxes'] = $disable_provincial_taxes;
 
             // Remove Item tag
             $item_ids = array_keys($custom_selling_price_for_items);
