@@ -705,14 +705,17 @@ class Quotations {
 
     /**
      * This method will process parts order to quotation details.
-     * 
+     *  
+     * @param db
      * @param ordered_parts
-     * @param custom_selling_price_for_items
-     * @param standard_profit_margins
+     * @param client_details
      * @return array
      */
-    private static function process_parts_order_to_quotation_details(array $ordered_parts, array $custom_selling_price_for_items, array $standard_profit_margins): array {
+    private static function process_parts_order_to_quotation_details(PDO &$db, array $ordered_parts, array $client_details): array {
         $details = [];
+
+        // Fetch Parts Details by Identifier
+
 
         return $details;
     }
@@ -740,7 +743,7 @@ class Quotations {
             foreach($parts_order_txt as $part) {
                 $temp = explode(',', $part);
                 if(!is_numeric($temp[1])) throw new Exception("{$temp[0]} has invalid quantity: {$temp[1]}");
-                $parts_order[]= [$temp[0], $temp[1]];
+                $parts_order[$temp[0]] = ['quantity' => $temp[1]];
             }
 
             if(count($parts_order) < 1) throw new Exception('Parts Order File Empty.');
@@ -754,9 +757,15 @@ class Quotations {
 
             // Fetch Client.
             $client_details = $client_details['data'][0];
-            
+            $standard_discount = $client_details['standardDiscount'];
             $custom_selling_price_for_items = $client_details['customSellingPriceForItems'][$store_id] ?? [];
             $standard_profit_margins = $client_details['standardProfitMargins'];
+
+            // Reset 
+            $client_details = [];
+            $client_details['standard_discount'] = $standard_discount;
+            $client_details['custom_selling_price_for_items'] = $custom_selling_price_for_items;
+            $client_details['standard_profit_margins'] = $standard_profit_margins;
 
             // Remove Item tag
             $item_ids = array_keys($custom_selling_price_for_items);
@@ -765,8 +774,15 @@ class Quotations {
                 $custom_selling_price_for_items[$item_id]['description'] = Shared::remove_item_tag_from_string($custom_selling_price_for_items[$item_id]['description']);
             }
 
+            $identifiers = array_keys($parts_order);
+            $ret_value = Inventory::fetch_item_details_by_identifier($identifiers, 'identifier');
+            if($ret_value['status'] !== true || count($ret_value['data']) < 1) throw new Exception('Unable to fetch Item Details by Identifier');
+            foreach($identifiers as $identifier) {
+                $parts_order[$identifier]['item_details'] = $ret_value['data'][$identifier];
+            }
+
             // Process Parts Order data
-            self::process_parts_order_to_quotation_details($parts_order, $custom_selling_price_for_items, $standard_profit_margins);
+            self::process_parts_order_to_quotation_details($db, $parts_order, $client_details);
             
             assert_success();
             $db -> commit();
