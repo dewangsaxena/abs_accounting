@@ -725,15 +725,25 @@ class Quotations {
      * @return array
      */
     public static function process_order_file(int $client_id, array $files) {
-
-        if(!isset($files['files']['tmp_name'][0])) return ['status' => false, 'data' => 'Invalid File.'];
-
-        // Read File 
-        $file_content = file_get_contents($files['files']['tmp_name'][0]);
-
         $db = get_db_instance();
         try {
             $db -> beginTransaction();
+
+            if(!isset($files['files']['tmp_name'][0])) return ['status' => false, 'data' => 'Invalid File.'];
+
+            // Read File 
+            $file_content = file_get_contents($files['files']['tmp_name'][0]);
+
+            // Format parts
+            $parts_order_txt = explode("\n", $file_content);
+            $parts_order = [];
+            foreach($parts_order_txt as $part) {
+                $temp = explode(',', $part);
+                if(!is_numeric($temp[1])) throw new Exception("{$temp[0]} has invalid quantity: {$temp[1]}");
+                $parts_order[]= [$temp[0], $temp[1]];
+            }
+
+            print_r($parts_order);
 
             // Store Id
             $store_id = $_SESSION['store_id'];
@@ -754,6 +764,8 @@ class Quotations {
                 $custom_selling_price_for_items[$item_id]['identifier'] = Shared::remove_item_tag_from_string($custom_selling_price_for_items[$item_id]['identifier']);
                 $custom_selling_price_for_items[$item_id]['description'] = Shared::remove_item_tag_from_string($custom_selling_price_for_items[$item_id]['description']);
             }
+
+            // process_parts_order_to_quotation_details()
             
             assert_success();
             $db -> commit();
@@ -761,7 +773,7 @@ class Quotations {
         }
         catch(Exception $e) {
             if($db -> inTransaction()) $db -> rollBack();
-            return ['status' => true, 'data' => $e -> getMessage()];
+            return ['status' => false, 'data' => $e -> getMessage()];
         }
     }
 
