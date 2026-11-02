@@ -704,6 +704,20 @@ class Quotations {
     }
 
     /**
+     * This method will process parts order to quotation details.
+     * 
+     * @param ordered_parts
+     * @param custom_selling_price_for_items
+     * @param standard_profit_margins
+     * @return array
+     */
+    private static function process_parts_order_to_quotation_details(array $ordered_parts, array $custom_selling_price_for_items, array $standard_profit_margins): array {
+        $details = [];
+
+        return $details;
+    }
+
+    /**
      * This method will process order file.
      * 
      * @param client_id
@@ -716,7 +730,39 @@ class Quotations {
 
         // Read File 
         $file_content = file_get_contents($files['files']['tmp_name'][0]);
-        return ['status' => true, 'data' => ['msg' => $file_content]];
+
+        $db = get_db_instance();
+        try {
+            $db -> beginTransaction();
+
+            // Store Id
+            $store_id = $_SESSION['store_id'];
+
+            // Fetch Client Details
+            $client_details = Client::fetch(['id' => $client_id], $db);
+            if(($client_details['status'] ?? false) === false) throw new Exception('Unable to find client.');
+
+            // Fetch Client.
+            $client_details = $client_details['data'][0];
+            
+            $custom_selling_price_for_items = $client_details['customSellingPriceForItems'][$store_id] ?? [];
+            $standard_profit_margins = $client_details['standardProfitMargins'];
+
+            // Remove Item tag
+            $item_ids = array_keys($custom_selling_price_for_items);
+            foreach($item_ids as $item_id) {
+                $custom_selling_price_for_items[$item_id]['identifier'] = Shared::remove_item_tag_from_string($custom_selling_price_for_items[$item_id]['identifier']);
+                $custom_selling_price_for_items[$item_id]['description'] = Shared::remove_item_tag_from_string($custom_selling_price_for_items[$item_id]['description']);
+            }
+            
+            assert_success();
+            $db -> commit();
+            return ['status' => true, 'data' => 'Created Quotation #'];
+        }
+        catch(Exception $e) {
+            if($db -> inTransaction()) $db -> rollBack();
+            return ['status' => true, 'data' => $e -> getMessage()];
+        }
     }
 
     /**
