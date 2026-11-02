@@ -743,7 +743,7 @@ class Quotations {
                 $parts_order[]= [$temp[0], $temp[1]];
             }
 
-            print_r($parts_order);
+            if(count($parts_order) < 1) throw new Exception('Parts Order File Empty.');
 
             // Store Id
             $store_id = $_SESSION['store_id'];
@@ -765,7 +765,8 @@ class Quotations {
                 $custom_selling_price_for_items[$item_id]['description'] = Shared::remove_item_tag_from_string($custom_selling_price_for_items[$item_id]['description']);
             }
 
-            // process_parts_order_to_quotation_details()
+            // Process Parts Order data
+            self::process_parts_order_to_quotation_details($parts_order, $custom_selling_price_for_items, $standard_profit_margins);
             
             assert_success();
             $db -> commit();
