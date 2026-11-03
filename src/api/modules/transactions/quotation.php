@@ -727,6 +727,9 @@ class Quotations {
         // Fetch Parts Details by Identifier
         foreach($ordered_parts as $parts) {
 
+            // Quantity
+            $quantity = doubleval(trim($parts['quantity']));
+
             // Item Price
             $item_prices = json_decode($parts['item_details']['prices'], true, flags: JSON_NUMERIC_CHECK | JSON_THROW_ON_ERROR);
             $item_prices = $item_prices[$store_id] ?? [];
@@ -735,29 +738,32 @@ class Quotations {
                 continue;
             }
 
-            if(in_array($parts['itemId'], Inventory::EHC_ITEMS) === false) {
-                $pst_tax += (($parts['amountPerItem'] * $pst_tax_rate) / 100);
-                $gst_hst_tax += (($parts['amountPerItem'] * $gst_hst_tax_rate) / 100);
-            }
-
             // Calculate Price
             if($client_details['standard_discount'] > 0) {
-                $price_per_item = $item_prices['sellingPrice'] - (($item_prices['sellingPrice'] * $client_details['standard_discount']) / 100);
+                $price_per_item = Utils::round($item_prices['sellingPrice'] - (($item_prices['sellingPrice'] * $client_details['standard_discount']) / 100), 2);
             }
             else $price_per_item = $item_prices['sellingPrice'];
-            
+
+            // Amount Per Item
+            $amount_per_item = Utils::round($price_per_item * $quantity);
+
+            // Calculate Tax
+            if(in_array($parts['itemId'], Inventory::EHC_ITEMS) === false) {
+                $pst_tax += ($amount_per_item * $pst_tax_rate) / 100;
+                $gst_hst_tax += ($amount_per_item * $gst_hst_tax_rate) / 100;
+            }
 
             // Prepare Transaction Details.
             $details[]= [
                 'itemId' => $parts['item_details']['id'],
                 'category' => 1,
-                'amountPerItem' => $price_per_item * $parts['quantity'],
+                'amountPerItem' => $amount_per_item,
                 'basePrice' => $item_prices['sellingPrice'],
                 'identifier' => $parts['item_details']['identifier'],
                 'description' => $parts['item_details']['description'],
                 'discountRate' => $client_details['standard_discount'],
                 'pricePerItem' => $price_per_item,
-                'quantity' => $parts['quantity'],
+                'quantity' => $quantity,
                 'gstHSTTaxRate' => $client_details['disable_federal_taxes'] == 1 ? 0 : $gst_hst_tax_rate,
                 'pstTaxRate' => $client_details['disable_provincial_taxes'] == 1 ? 0 : $pst_tax_rate,
                 'buyingCost' => $item_prices['buyingCost'],
@@ -844,7 +850,8 @@ class Quotations {
             }
 
             // Process Parts Order data
-            self::process_parts_order_to_quotation_details($db, $parts_order, $client_details);
+            $details = self::process_parts_order_to_quotation_details($db, $parts_order, $client_details);
+            echo json_encode($details);
             
             assert_success();
             $db -> commit();
