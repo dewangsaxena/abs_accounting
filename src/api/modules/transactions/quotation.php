@@ -741,17 +741,22 @@ class Quotations {
             }
 
             // Calculate Price
+            if($client_details['standard_discount'] > 0) {
+                $price_per_item = $item_prices['sellingPrice'] - (($item_prices['sellingPrice'] * $client_details['standard_discount']) / 100);
+            }
+            else $price_per_item = $item_prices['sellingPrice'];
+            
 
             // Prepare Transaction Details.
             $details[]= [
                 'itemId' => $parts['item_details']['id'],
                 'category' => 1,
-                'amountPerItem' => 0,
-                'basePrice' => 0,
+                'amountPerItem' => $price_per_item * $parts['quantity'],
+                'basePrice' => $item_prices['sellingPrice'],
                 'identifier' => $parts['item_details']['identifier'],
                 'description' => $parts['item_details']['description'],
                 'discountRate' => $client_details['standard_discount'],
-                'pricePerItem' => 0,
+                'pricePerItem' => $price_per_item,
                 'quantity' => $parts['quantity'],
                 'gstHSTTaxRate' => $client_details['disable_federal_taxes'] == 1 ? 0 : $gst_hst_tax_rate,
                 'pstTaxRate' => $client_details['disable_provincial_taxes'] == 1 ? 0 : $pst_tax_rate,
