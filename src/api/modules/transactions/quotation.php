@@ -714,12 +714,62 @@ class Quotations {
     private static function process_parts_order_to_quotation_details(PDO &$db, array $ordered_parts, array $client_details): array {
         $details = [];
 
+        // Store Id
+        $store_id = intval($_SESSION['store_id'] ?? 0);
+
+        // Error Messages
+        $error_messages = [];
+
+        // Tax rates
+        $gst_hst_tax_rate = StoreDetails::STORE_DETAILS[$store_id]['gst_hst_tax_rate'];
+        $pst_tax_rate = StoreDetails::STORE_DETAILS[$store_id]['pst_tax_rate'];
+
         // Fetch Parts Details by Identifier
-        // foreach($ordered_parts as $parts) {
-        //     $details[]= [
-        //         'itemId'
-        //     ]
-        // }
+        foreach($ordered_parts as $parts) {
+
+            // Item Price
+            $item_prices = json_decode($parts['item_details']['prices'], true, flags: JSON_NUMERIC_CHECK | JSON_THROW_ON_ERROR);
+            $item_prices = $item_prices[$store_id] ?? [];
+            if(count($item_prices) < 1) {
+                $error_messages []= 'Price not found for '. $parts['item_details']['identifier'];
+                continue;
+            }
+
+            if(in_array($parts['itemId'], Inventory::EHC_ITEMS) === false) {
+                $pst_tax += (($parts['amountPerItem'] * $pst_tax_rate) / 100);
+                $gst_hst_tax += (($parts['amountPerItem'] * $gst_hst_tax_rate) / 100);
+            }
+
+            // Calculate Price
+
+            // Prepare Transaction Details.
+            $details[]= [
+                'itemId' => $parts['item_details']['id'],
+                'category' => 1,
+                'amountPerItem' => 0,
+                'basePrice' => 0,
+                'identifier' => $parts['item_details']['identifier'],
+                'description' => $parts['item_details']['description'],
+                'discountRate' => $client_details['standard_discount'],
+                'pricePerItem' => 0,
+                'quantity' => $parts['quantity'],
+                'gstHSTTaxRate' => $client_details['disable_federal_taxes'] == 1 ? 0 : $gst_hst_tax_rate,
+                'pstTaxRate' => $client_details['disable_provincial_taxes'] == 1 ? 0 : $pst_tax_rate,
+                'buyingCost' => $item_prices['buyingCost'],
+                'originalSellingPrice' => $item_prices['sellingPrice'],
+                'unit' => 'Each',
+                'account' => [
+                    'assets' => 1520,
+                    'revenue' => 4020,
+                    'cogs' => 5020,
+                    'variance' => 5100,
+                    'expense' => 5020
+                ],
+                'isBackOrder' => 0,
+                'restockingRate' => 0,
+                'quantityInStores' => 0,
+            ];
+        }
         return $details;
     }
 
