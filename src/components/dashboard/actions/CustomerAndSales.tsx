@@ -254,8 +254,18 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
       });
   };
 
-  const __onClose = () => {
+  // Reset
+  const reset = () => {
+    setSelectedClient("");
+    setIsClientSelected(false);
     setStatus(false);
+    setItemsNotFound([]);
+    setSelectedFiles(null);
+    setFileInputKey(fileInputKey + 1);
+  }
+
+  const __onClose = () => {
+    reset();
     onClose();
   };
 
