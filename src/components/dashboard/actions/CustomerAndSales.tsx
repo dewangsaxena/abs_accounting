@@ -13,7 +13,6 @@ import { BiTransferAlt } from "react-icons/bi";
 import {
   Box,
   Divider,
-  Grid,
   GridItem,
   HStack,
   Input,
@@ -45,7 +44,6 @@ import {
 import { buildSearchListForClient, showToast } from "../../../shared/functions";
 import { ClientDetails, clientStore } from "../../client/store";
 import AutoSuggest from "react-autosuggest";
-import { Label } from "recharts";
 
 interface ModalProp {
   isOpen: any;
@@ -205,9 +203,6 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
 
   // Status
   const [status, setStatus] = useState<boolean>(false);
-
-  // States
-  const [loadingState, setLoadingState] = useState(false);
 
   // Toast Handle
   const toast = useToast();
