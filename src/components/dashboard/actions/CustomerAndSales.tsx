@@ -12,6 +12,9 @@ import { SiConvertio } from "react-icons/si";
 import { BiTransferAlt } from "react-icons/bi";
 import {
   Box,
+  Divider,
+  Grid,
+  GridItem,
   HStack,
   Input,
   Modal,
@@ -21,6 +24,7 @@ import {
   ModalFooter,
   ModalHeader,
   ModalOverlay,
+  SimpleGrid,
   useDisclosure,
   useToast,
   VStack,
@@ -41,6 +45,7 @@ import {
 import { buildSearchListForClient, showToast } from "../../../shared/functions";
 import { ClientDetails, clientStore } from "../../client/store";
 import AutoSuggest from "react-autosuggest";
+import { Label } from "recharts";
 
 interface ModalProp {
   isOpen: any;
@@ -211,6 +216,9 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
   const [fileInputKey, setFileInputKey] = useState<number>(0);
   const [selectedFiles, setSelectedFiles] = useState<any>(null);
 
+  // Items not found.
+  const [itemsNotFound, setItemsNotFound] = useState<String[]>([]);
+
   // Upload Handler
   const uploadHandler = () => {
     setStatus(true);
@@ -227,7 +235,15 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
           setSelectedClient("");
           setIsClientSelected(false);
         } else {
-          showToast(toast, false, result.message || UNKNOWN_SERVER_ERROR_MSG);
+          let isJsonResponse = false;
+          try {
+            let erroredItems = JSON.parse(result.message || "[]");
+            setItemsNotFound(erroredItems);
+            isJsonResponse = true;
+          }
+          catch(e) {}
+
+          if(isJsonResponse == false) showToast(toast, false, result.message || UNKNOWN_SERVER_ERROR_MSG);
           setStatus(false);
         }
       })
@@ -338,6 +354,16 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
             </Box>
           }
           </VStack>
+
+          {itemsNotFound.length > 0 && <VStack>
+            <_Label fontSize="0.8em" letterSpacing={2}>ITEMS NOT FOUND</_Label>
+            <Divider borderColor={"red"}/>
+            <SimpleGrid spacing={1} columns={3}>
+            {itemsNotFound.map((identifier) => {
+              return <GridItem borderWidth={1} borderStyle={"solid"} padding={"0.1vw"} borderColor="purple" borderRadius={5}>{identifier}</GridItem>;
+            })}
+            </SimpleGrid>
+          </VStack>}
         </Box>
         </ModalBody>
         <ModalFooter>

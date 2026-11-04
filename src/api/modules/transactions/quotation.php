@@ -834,11 +834,14 @@ class Quotations {
             $file_content = file_get_contents($files['files']['tmp_name'][0]);
 
             // Format parts
-            $parts_order_txt = explode("\n", $file_content);
+            $parts_order_txt = explode("\n", trim($file_content));
             $parts_order = [];
             foreach($parts_order_txt as $part) {
+                if(strlen($part) == 0) continue;
                 $temp = explode(',', $part);
+                if(count($temp) != 2) throw new Exception('Format must be: IDENTIFIER, QUANTITY');
                 if(!is_numeric($temp[1])) throw new Exception("{$temp[0]} has invalid quantity: {$temp[1]}");
+                if($temp[1] <= 0) throw new Exception("{$temp[0]} quantity should be >= 1: {$temp[1]}");
                 $parts_order[$temp[0]] = ['quantity' => $temp[1]];
             }
 
@@ -925,6 +928,7 @@ class Quotations {
             $details = self::create_quotations($quotation, $db);
             $quotation_id = null;
             if($details['status'] == true) $quotation_id = $details['data'];
+            else throw new Exception('Unable to create quotation. Check parts file for invalid Identifier or Quantity.');
 
             assert_success();
             $db -> commit();
