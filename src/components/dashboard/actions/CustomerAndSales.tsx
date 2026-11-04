@@ -303,6 +303,12 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
           >
             Upload CSV to Create Quotation.
           </_Label>
+          <br></br>
+          <_Label 
+            fontSize="0.6em"
+            letterSpacing={2}
+            textTransform={"uppercase"}
+          >Format: IDENTIFIER, QUANTITY</_Label>
         </ModalHeader>
         <ModalCloseButton />
         <ModalBody pb={6}>
