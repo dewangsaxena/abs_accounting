@@ -272,11 +272,12 @@ class Quotations {
      * @param data
      * @return array
      */
-    private static function create_quotations(array $data): array {
-        $db = get_db_instance();
+    private static function create_quotations(array $data, PDO | null &$db = null): array {
+        $is_new_connection = is_null($db);
+        if($is_new_connection) $db = get_db_instance();
         try {
             // Begin Transaction
-            $db -> beginTransaction();
+            if($is_new_connection) $db -> beginTransaction();
 
             // Validate Details.
             $validated_details = self::validate_details($data);
@@ -377,11 +378,11 @@ class Quotations {
             if($quotation_id === false) throw new Exception('Unable to create Quotation.');
 
             /* COMMIT */
-            if($db -> inTransaction()) $db -> commit();
+            if($db -> inTransaction() && $is_new_connection) $db -> commit();
             return ['status' => true, 'data' => $quotation_id];
         }
         catch(Exception $e) {
-            if($db -> inTransaction()) $db -> rollBack();
+            if($db -> inTransaction() && $is_new_connection) $db -> rollBack();
             return ['status' => false, 'message' => $e -> getMessage()];
         }
     }
@@ -706,14 +707,13 @@ class Quotations {
     /**
      * This method will process parts order to quotation details.
      *  
-     * @param db
      * @param ordered_parts
      * @param client_details
      * @param custom_selling_price_for_items
      * @param standard_profit_margins
      * @return array
      */
-    private static function process_parts_order_to_quotation_details(PDO &$db, array &$ordered_parts, array &$client_details, array &$custom_selling_price_for_items, array &$standard_profit_margins): array {
+    private static function process_parts_order_to_quotation_details(array &$ordered_parts, array &$client_details, array &$custom_selling_price_for_items, array &$standard_profit_margins): array {
         $details = [];
 
         // Store Id
@@ -888,7 +888,9 @@ class Quotations {
             }
 
             // Process Parts Order data
-            $details = self::process_parts_order_to_quotation_details($db, $parts_order, $client_details, $custom_selling_price_for_items, $standard_profit_margins);
+            $details = self::process_parts_order_to_quotation_details($parts_order, $client_details, $custom_selling_price_for_items, $standard_profit_margins);
+
+            throw new Exception('HERE');
 
             // Quotation Data
             $quotation = [
@@ -919,7 +921,7 @@ class Quotations {
                 'salesRepId' => intval($_SESSION['user_id']),
             ];
 
-            $details = self::create_quotations($quotation);
+            $details = self::create_quotations($quotation, $db);
             $quotation_id = null;
             if($details['status'] == true) $quotation_id = $details['data'];
 
