@@ -757,7 +757,7 @@ class Quotations {
             $price_per_item = 0;
             
             // Check whether item as custom pricing
-            if(false && isset($custom_selling_price_for_items[$item_id])) {
+            if(isset($custom_selling_price_for_items[$item_id])) {
                 $price_per_item = $custom_selling_price_for_items[$item_id]['sellingPrice'];
                 $standard_discount = 0;
             }
@@ -858,12 +858,12 @@ class Quotations {
             if(($client_details['status'] ?? false) === false) throw new Exception('Unable to find client.');
 
             // Fetch Client.
-            $client_details = $client_details['data'][0];
-            $standard_discount = $client_details['standardDiscount'];
-            $custom_selling_price_for_items = $client_details['customSellingPriceForItems'][$store_id] ?? [];
-            $standard_profit_margins = $client_details['standardProfitMargins'];
-            $disable_federal_taxes = $client_details['disableFederalTaxes'];
-            $disable_provincial_taxes = $client_details['disableProvincialTaxes'];
+            $original_client_details = $client_details['data'][0];
+            $standard_discount = $original_client_details['standardDiscount'];
+            $custom_selling_price_for_items = $original_client_details['customSellingPriceForItems'][$store_id] ?? [];
+            $standard_profit_margins = $original_client_details['standardProfitMargins'];
+            $disable_federal_taxes = $original_client_details['disableFederalTaxes'];
+            $disable_provincial_taxes = $original_client_details['disableProvincialTaxes'];
 
             // Reset 
             $client_details = [];
@@ -889,11 +889,43 @@ class Quotations {
 
             // Process Parts Order data
             $details = self::process_parts_order_to_quotation_details($db, $parts_order, $client_details, $custom_selling_price_for_items, $standard_profit_margins);
-            echo json_encode($details);
-            
+
+            // Quotation Data
+            $quotation = [
+                'transactionType' => QUOTATION,
+                'clientDetails' => $original_client_details,
+                'txnDate' => '',
+                'po' => '',
+                'unitNo' => '',
+                'vin' => '',
+                'driverName' => '',
+                'odometerReading' => '',
+                'trailerNumber' => '',
+                'paymentMethod' => -1,
+                'details' => $details,
+                'storeId' => $store_id,
+                'notes' => '',
+                'restockingFees' => 0,
+                '__lockCounter' => 0,
+                'disableItemEditing' => 0,
+                'disableFederalTaxes' => $disable_federal_taxes,
+                'disableProvincialTaxes' => $disable_provincial_taxes,
+                'earlyPaymentDiscount' => 0,
+                'earlyPaymentPaidWithinDays' => 0,
+                'netAmountDueWithinDays' => 0,
+                'accountNumber' => '',
+                'purchasedBy' => '',
+                'disableCreditTransactions' => 0,
+                'salesRepId' => intval($_SESSION['user_id']),
+            ];
+
+            $details = self::create_quotations($quotation);
+            $quotation_id = null;
+            if($details['status'] == true) $quotation_id = $details['data'];
+
             assert_success();
             $db -> commit();
-            return ['status' => true, 'data' => 'Created Quotation #'];
+            return ['status' => true, 'data' => "Created Quotation #$quotation_id"];
         }
         catch(Exception $e) {
             if($db -> inTransaction()) $db -> rollBack();
