@@ -756,7 +756,7 @@ const ItemFieldRow = memo(
       let quantity = isSalesReturn
         ? detail.returnQuantity || 0
         : detail.quantity;
-      let basePrice = toFixed(detail.basePrice);
+      let basePrice = detail.basePrice;
       let discountRate = detail.discountRate;
       let pricePerItem = toFixed(
         calculatePricePerItem(basePrice, discountRate)
