@@ -229,7 +229,7 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
           showToast(
             toast,
             true,
-            "Successfully Processed Order File."
+            result.message || ""
           );
 
           setSelectedClient("");
