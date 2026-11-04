@@ -749,10 +749,11 @@ class Quotations {
 
             // Price per item
             $price_per_item = 0;
-            
+        
             // Check whether item as custom pricing
             if(isset($custom_selling_price_for_items[$item_id])) {
                 $price_per_item = $custom_selling_price_for_items[$item_id]['sellingPrice'];
+                $base_price = $price_per_item;
                 $standard_discount = 0;
             }
             else if(count($standard_profit_margins) > 1) {
@@ -762,6 +763,7 @@ class Quotations {
                         if(str_starts_with(strtoupper($identifier), strtoupper($prefix))) {
                             $markup = $standard_profit_margins[$prefix];
                             $price_per_item = Utils::round($item_prices['buyingCost'] + (($item_prices['buyingCost'] * $markup) / 100));
+                            $base_price = $price_per_item;
                             $standard_discount = 0;
                         }
                     }
@@ -775,6 +777,9 @@ class Quotations {
                 }
                 else $price_per_item = $item_prices['sellingPrice'];
             }
+
+            // Base Price
+            $base_price = $price_per_item;
 
             // Amount Per Item
             $amount_per_item = Utils::round($price_per_item * $quantity);
@@ -790,7 +795,7 @@ class Quotations {
                 'itemId' => $item_id,
                 'category' => 1,
                 'amountPerItem' => $amount_per_item,
-                'basePrice' => $item_prices['sellingPrice'],
+                'basePrice' => $base_price,
                 'identifier' => $identifier,
                 'description' => $parts['item_details']['description'],
                 'discountRate' => $standard_discount,
