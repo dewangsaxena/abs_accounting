@@ -226,10 +226,11 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
       .then((res: any) => {
         let result: APIResponse = res.data;
         if (result.status === true) {
+          console.log(result);
           showToast(
             toast,
             true,
-            result.message || ""
+            result.data || ""
           );
 
           setSelectedClient("");
