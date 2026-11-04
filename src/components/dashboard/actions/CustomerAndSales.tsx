@@ -318,7 +318,6 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
                     if (value.length < AUTO_SUGGEST_MIN_INPUT_LENGTH)
                       return;
                     loadOptions(value);
-                    setLoadingState(false);
                   }}
                   onSuggestionSelected={(_: any, { suggestionIndex }) => {
                     onClientSelect(clientSuggestions[suggestionIndex]);
@@ -343,7 +342,6 @@ const UploadClientOrder = ({ isOpen, onClose }: ModalProp) => {
                     onChange: (_, { newValue }) => {
                       setSelectedClient(newValue);
                       if (newValue.trim() === "") {
-                        setLoadingState(true);
                       }
                     },
                   }}
