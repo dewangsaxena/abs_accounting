@@ -719,9 +719,6 @@ class Quotations {
         // Store Id
         $store_id = intval($_SESSION['store_id'] ?? 0);
 
-        // Error Messages
-        $error_messages = [];
-
         // Tax rates
         $gst_hst_tax_rate = StoreDetails::STORE_DETAILS[$store_id]['gst_hst_tax_rate'];
         $pst_tax_rate = StoreDetails::STORE_DETAILS[$store_id]['pst_tax_rate'];
@@ -748,10 +745,7 @@ class Quotations {
             // Item Price
             $item_prices = json_decode($parts['item_details']['prices'], true, flags: JSON_NUMERIC_CHECK | JSON_THROW_ON_ERROR);
             $item_prices = $item_prices[$store_id] ?? [];
-            if(count($item_prices) < 1) {
-                $error_messages []= 'Price not found for '. $identifier;
-                continue;
-            }
+            if(count($item_prices) < 1) throw new Exception('Price not found for '. $identifier);
 
             // Price per item
             $price_per_item = 0;
@@ -880,18 +874,25 @@ class Quotations {
                 $custom_selling_price_for_items[$item_id]['description'] = Shared::remove_item_tag_from_string($custom_selling_price_for_items[$item_id]['description']);
             }
 
+            // Errored Items.
+            $errored_items = [];
+
             $identifiers = array_keys($parts_order);
             $ret_value = Inventory::fetch_item_details_by_identifier($identifiers, 'identifier');
             if($ret_value['status'] !== true || count($ret_value['data']) < 1) throw new Exception('Unable to fetch Item Details by Identifier');
             foreach($identifiers as $identifier) {
-                $parts_order[$identifier]['item_details'] = $ret_value['data'][$identifier];
+                if(isset($ret_value['data'][$identifier])) {
+                    $parts_order[$identifier]['item_details'] = $ret_value['data'][$identifier];
+                }
+                else $errored_items []= $identifier;
             }
+
+            // Errored Items.
+            if(count($errored_items)) throw new Exception(json_encode($errored_items));
 
             // Process Parts Order data
             $details = self::process_parts_order_to_quotation_details($parts_order, $client_details, $custom_selling_price_for_items, $standard_profit_margins);
-
-            throw new Exception('HERE');
-
+            
             // Quotation Data
             $quotation = [
                 'transactionType' => QUOTATION,
