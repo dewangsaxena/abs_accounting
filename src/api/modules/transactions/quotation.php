@@ -723,10 +723,6 @@ class Quotations {
         $gst_hst_tax_rate = StoreDetails::STORE_DETAILS[$store_id]['gst_hst_tax_rate'];
         $pst_tax_rate = StoreDetails::STORE_DETAILS[$store_id]['pst_tax_rate'];
 
-        // Taxes
-        $pst_tax = 0;
-        $gst_hst_tax = 0;
-
         // Fetch Parts Details by Identifier
         foreach($ordered_parts as $parts) {
 
@@ -783,12 +779,6 @@ class Quotations {
 
             // Amount Per Item
             $amount_per_item = Utils::round($price_per_item * $quantity);
-
-            // Calculate Tax
-            if(in_array($item_id, Inventory::EHC_ITEMS) === false) {
-                $pst_tax += ($amount_per_item * $pst_tax_rate) / 100;
-                $gst_hst_tax += ($amount_per_item * $gst_hst_tax_rate) / 100;
-            }
 
             // Prepare Transaction Details.
             $details[]= [
