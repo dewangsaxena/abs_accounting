@@ -932,7 +932,7 @@ class Quotations {
         }
         catch(Exception $e) {
             if($db -> inTransaction()) $db -> rollBack();
-            return ['status' => false, 'data' => $e -> getMessage()];
+            return ['status' => false, 'message' => $e -> getMessage()];
         }
     }
 
