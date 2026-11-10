@@ -72,13 +72,13 @@ class FlyerManagement {
      * @param store_id
      * @param subject
      * @param content
-     * @param path_to_attachment
-     * @param file_name
+     * @param path_to_attachments
+     * @param client_details
      */
-    public static function send_flyer(int $store_id, string $subject, string $content, ?string $path_to_attachment=null, ?string $file_name=null): void {
+    public static function send_flyer(int $store_id, string $subject, string $content, ?array $path_to_attachments=null, array $client_details = []): void {
 
         // Fetch client details
-        $client_details = self::fetch_client_detail_of_store($store_id);
+        if(count($client_details) < 1) $client_details = self::fetch_client_detail_of_store($store_id);
         
         $no_of_clients = count($client_details);
 
@@ -94,7 +94,7 @@ class FlyerManagement {
                 recipient_email: $client['email_id'],
                 recipient_name: $client['name'],
                 content: $content,
-                path_to_attachments: ['path' => $path_to_attachment, 'filename' => $file_name],
+                path_to_attachments: $path_to_attachments,
                 store_id: $store_id,
                 additional_email_addresses: null,
                 is_html: true,
