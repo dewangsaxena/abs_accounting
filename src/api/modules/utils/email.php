@@ -53,15 +53,14 @@ class Email {
      * @param recipient_email Recipient
      * @param recipient_name Name 
      * @param content The email Content.
-     * @param path_to_attachment The local(server) path of any file send.
-     * @param file_name The filename
+     * @param path_to_attachments The local(server) path of any file send.
      * @param store_id 
      * @param additional_email_addresses
      * @param is_html 
      * @param add_cc
      * @return array
      */
-    public static function send(string $subject, string $recipient_email, string $recipient_name, string $content, int $store_id, ?string $path_to_attachment=null, ?string $file_name=null, ?string $additional_email_addresses=null, ?bool $is_html=true, ?bool $add_cc=true) : array {
+    public static function send(string $subject, string $recipient_email, string $recipient_name, string $content, int $store_id, ?array $path_to_attachments=null, ?string $additional_email_addresses=null, ?bool $is_html=true, ?bool $add_cc=true) : array {
         /* Return on Localhost */
         if(defined('DISABLE_EMAIL_ON_LOCALHOST')) return ['status' => true];
         try {
@@ -103,14 +102,18 @@ class Email {
             
             /* Add Attachment */ 
             /* This will also detect extension and append it if not present in file already. */
-            if($path_to_attachment !== null) {
-                $extension = (new SplFileInfo($file_name)) -> getExtension();
-                if(isset($extension[0]) === false) {
-                    // Take Extension from Path
-                    $extension = (new SplFileInfo($path_to_attachment)) -> getExtension();
-                    if(isset($extension[0]) === true) $file_name = "$file_name.$extension";
-                } 
-                $mail -> AddAttachment($path_to_attachment, $file_name);
+            if($path_to_attachments !== null) {
+                foreach($path_to_attachments as $attachments) {
+                    $file_name = $attachments['filename'];
+                    $path_to_attachment = $attachments['path'];
+                    $extension = (new SplFileInfo($file_name)) -> getExtension();
+                    if(isset($extension[0]) === false) {
+                        // Take Extension from Path
+                        $extension = (new SplFileInfo($path_to_attachment)) -> getExtension();
+                        if(isset($extension[0]) === true) $file_name = "$file_name.$extension";
+                    } 
+                    $mail -> AddAttachment($path_to_attachment, $file_name);
+                }
             }
             
             // Log Error
