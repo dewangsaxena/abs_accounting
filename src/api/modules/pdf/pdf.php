@@ -1612,11 +1612,21 @@ class __GeneratePDF_Receipt {
         self::$pdf -> Cell(150, 4, self::$details['company_fax'], border: self::SHOW_BORDER_FOR_DEBUG, ln: 1, align: 'L');
 
         // Amount Received
+        $is_paid_by_cheque = strlen(self::$details['cheque_number']) > 0;
         self::$pdf -> Cell(20, 4, '', border: self::SHOW_BORDER_FOR_DEBUG, ln: 0);
-        self::$pdf -> Cell(35, 4, 'Amount Received:', border: self::SHOW_BORDER_FOR_DEBUG, ln: 0, align: 'L');
+        self::$pdf -> Cell(30, 4, 'Amount Received:', border: self::SHOW_BORDER_FOR_DEBUG, ln: 0, align: 'L');
         self::$pdf -> SetFont(self::SPACE_MONO_REGULAR, '', 8);
-        self::$pdf -> Cell(0, 4, (IS_CURRENCY_USD ? 'US': ''). '$ '. number_format(self::$details['sum_total'], 2), border: self::SHOW_BORDER_FOR_DEBUG, ln: 1, align: 'L');
+        self::$pdf -> Cell(30, 4, (IS_CURRENCY_USD ? 'US': ''). '$ '. number_format(self::$details['sum_total'], 2), border: self::SHOW_BORDER_FOR_DEBUG, ln: $is_paid_by_cheque ? 0 : 1, align: 'L');
 
+        // Print Check Number 
+        if($is_paid_by_cheque) {
+            self::$pdf -> SetFont(self::SPACE_MONO_BOLD, '', 8);
+            self::$pdf -> Cell(10, 4, '', border: self::SHOW_BORDER_FOR_DEBUG, ln: 0);
+            self::$pdf -> Cell(28, 4, 'Check Number:', border: self::SHOW_BORDER_FOR_DEBUG, ln: 0, align: 'L');
+            self::$pdf -> SetFont(self::SPACE_MONO_REGULAR, '', 8);
+            self::$pdf -> Cell(0, 4, self::$details['cheque_number'], border: self::SHOW_BORDER_FOR_DEBUG, ln: 1, align: 'L');
+        }
+         
         self::$pdf -> Ln(4);
 
         // Client name
