@@ -1640,7 +1640,7 @@ class Inventory {
             FROM 
                 items
             WHERE 
-                id in (:placeholder);
+                id IN (:placeholder);
             EOS;
             $ret_value = Utils::mysql_in_placeholder($item_ids, $query);
             $query = $ret_value['query'];
@@ -1655,6 +1655,44 @@ class Inventory {
 
             // Set Item ID as Index
             foreach ($records as $record) $items[$record['id']] = $record;
+
+            return ['status' => true, 'data' => $items];
+        } catch (Exception $e) {
+            return ['status' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * This method will fetch item details by identifier.
+     * 
+     * @param identifiers
+     * @param index_tag 
+     * @return array
+     */
+    static function fetch_item_details_by_identifier(array $identifiers = [], string $index_tag = 'id'): array {
+        try {
+            $db = get_db_instance();
+            $query = <<<'EOS'
+            SELECT 
+                * 
+            FROM 
+                items
+            WHERE
+                identifier IN (:placeholder);
+            EOS;
+            $ret_value = Utils::mysql_in_placeholder($identifiers, $query);
+            $query = $ret_value['query'];
+            $values = $ret_value['values'];
+
+            $statement = $db->prepare($query);
+            $statement->execute($values);
+            $records = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+            // Items
+            $items = [];
+
+            // Set Item ID as Index
+            foreach ($records as $record) $items[$record[$index_tag]] = $record;
 
             return ['status' => true, 'data' => $items];
         } catch (Exception $e) {

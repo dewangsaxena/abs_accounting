@@ -3,9 +3,13 @@ require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/config/configurations.php";
 require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/config/database.php";
 require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/config/validate.php";
 require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/config/utils.php";
+require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/modules/utils/file_management.php";
 require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/modules/transactions/shared.php";
 
 class Quotations {
+
+    // Upload CSV for processing order.
+    public const UPLOAD_CSV = 'client_upload_csv';
 
     // Items Keys in JSON
     private const ITEM_KEYS = [
@@ -268,11 +272,12 @@ class Quotations {
      * @param data
      * @return array
      */
-    private static function create_quotations(array $data): array {
-        $db = get_db_instance();
+    private static function create_quotations(array $data, PDO | null &$db = null): array {
+        $is_new_connection = is_null($db);
+        if($is_new_connection) $db = get_db_instance();
         try {
             // Begin Transaction
-            $db -> beginTransaction();
+            if($is_new_connection) $db -> beginTransaction();
 
             // Validate Details.
             $validated_details = self::validate_details($data);
@@ -373,11 +378,11 @@ class Quotations {
             if($quotation_id === false) throw new Exception('Unable to create Quotation.');
 
             /* COMMIT */
-            if($db -> inTransaction()) $db -> commit();
+            if($db -> inTransaction() && $is_new_connection) $db -> commit();
             return ['status' => true, 'data' => $quotation_id];
         }
         catch(Exception $e) {
-            if($db -> inTransaction()) $db -> rollBack();
+            if($db -> inTransaction() && $is_new_connection) $db -> rollBack();
             return ['status' => false, 'message' => $e -> getMessage()];
         }
     }
@@ -695,6 +700,237 @@ class Quotations {
             return ['status' => true, 'data' => $formatted_record];
         }
         catch(Exception $e) {
+            return ['status' => false, 'message' => $e -> getMessage()];
+        }
+    }
+
+    /**
+     * This method will process parts order to quotation details.
+     *  
+     * @param ordered_parts
+     * @param client_details
+     * @param custom_selling_price_for_items
+     * @param standard_profit_margins
+     * @return array
+     */
+    private static function process_parts_order_to_quotation_details(array &$ordered_parts, array &$client_details, array &$custom_selling_price_for_items, array &$standard_profit_margins): array {
+        $details = [];
+
+        // Store Id
+        $store_id = intval($_SESSION['store_id'] ?? 0);
+
+        // Tax rates
+        $gst_hst_tax_rate = StoreDetails::STORE_DETAILS[$store_id]['gst_hst_tax_rate'];
+        $pst_tax_rate = StoreDetails::STORE_DETAILS[$store_id]['pst_tax_rate'];
+
+        // Fetch Parts Details by Identifier
+        foreach($ordered_parts as $parts) {
+
+            // Item Id
+            $item_id = $parts['item_details']['id'];
+
+            // Identifier
+            $identifier = $parts['item_details']['identifier'];
+
+            // Quantity
+            $quantity = doubleval(trim($parts['quantity']));
+
+            // Standard Discount
+            $standard_discount = $client_details['standard_discount'];
+
+            // Item Price
+            $item_prices = json_decode($parts['item_details']['prices'], true, flags: JSON_NUMERIC_CHECK | JSON_THROW_ON_ERROR);
+            $item_prices = $item_prices[$store_id] ?? [];
+            if(count($item_prices) < 1) throw new Exception('Price not found for '. $identifier);
+
+            // Price per item
+            $price_per_item = 0;
+        
+            // Check whether item as custom pricing
+            if(isset($custom_selling_price_for_items[$item_id])) {
+                $price_per_item = $custom_selling_price_for_items[$item_id]['sellingPrice'];
+                $base_price = $price_per_item;
+                $standard_discount = 0;
+            }
+            else if(count($standard_profit_margins) > 1) {
+                $prefixes = array_keys($standard_profit_margins);
+                foreach($prefixes as $prefix) {
+                    if($prefix !== 'DEFAULT') {
+                        if(str_starts_with(strtoupper($identifier), strtoupper($prefix))) {
+                            $markup = $standard_profit_margins[$prefix];
+                            $price_per_item = Utils::round($item_prices['buyingCost'] + (($item_prices['buyingCost'] * $markup) / 100));
+                            $base_price = $price_per_item;
+                            $standard_discount = 0;
+                        }
+                    }
+                }
+            }
+            
+            if($price_per_item == 0) {
+                // Calculate Price
+                if($standard_discount > 0) {
+                    $price_per_item = Utils::round($item_prices['sellingPrice'] - (($item_prices['sellingPrice'] * $standard_discount) / 100), 2);
+                }
+                else $price_per_item = $item_prices['sellingPrice'];
+            }
+
+            // Base Price
+            $base_price = $price_per_item;
+
+            // Amount Per Item
+            $amount_per_item = Utils::round($price_per_item * $quantity);
+
+            // Prepare Transaction Details.
+            $details[]= [
+                'itemId' => $item_id,
+                'category' => 1,
+                'amountPerItem' => $amount_per_item,
+                'basePrice' => $base_price,
+                'identifier' => $identifier,
+                'description' => $parts['item_details']['description'],
+                'discountRate' => $standard_discount,
+                'pricePerItem' => $price_per_item,
+                'quantity' => $quantity,
+                'gstHSTTaxRate' => $client_details['disable_federal_taxes'] == 1 ? 0 : $gst_hst_tax_rate,
+                'pstTaxRate' => $client_details['disable_provincial_taxes'] == 1 ? 0 : $pst_tax_rate,
+                'buyingCost' => $item_prices['buyingCost'],
+                'originalSellingPrice' => $item_prices['sellingPrice'],
+                'unit' => 'Each',
+                'account' => [
+                    'assets' => 1520,
+                    'revenue' => 4020,
+                    'cogs' => 5020,
+                    'variance' => 5100,
+                    'expense' => 5020
+                ],
+                'isBackOrder' => 0,
+                'restockingRate' => 0,
+                'quantityInStores' => 0,
+            ];
+        }
+        return $details;
+    }
+
+    /**
+     * This method will process order file.
+     * 
+     * @param client_id
+     * @param files
+     * @return array
+     */
+    public static function process_order_file(int $client_id, array $files) {
+        $db = get_db_instance();
+        try {
+            $db -> beginTransaction();
+
+            if(!isset($files['files']['tmp_name'][0])) return ['status' => false, 'data' => 'Invalid File.'];
+
+            // Read File 
+            $file_content = file_get_contents($files['files']['tmp_name'][0]);
+
+            // Format parts
+            $parts_order_txt = explode("\n", trim($file_content));
+            $parts_order = [];
+            foreach($parts_order_txt as $part) {
+                if(strlen($part) == 0) continue;
+                $temp = explode(',', $part);
+                if(count($temp) != 2) throw new Exception('Format must be: IDENTIFIER, QUANTITY');
+                if(!is_numeric($temp[1])) throw new Exception("{$temp[0]} has invalid quantity: {$temp[1]}");
+                if($temp[1] <= 0) throw new Exception("{$temp[0]} quantity should be >= 1: {$temp[1]}");
+                $parts_order[$temp[0]] = ['quantity' => $temp[1]];
+            }
+
+            if(count($parts_order) < 1) throw new Exception('Parts Order File Empty.');
+
+            // Store Id
+            $store_id = $_SESSION['store_id'];
+
+            // Fetch Client Details
+            $client_details = Client::fetch(['id' => $client_id], $db);
+            if(($client_details['status'] ?? false) === false) throw new Exception('Unable to find client.');
+
+            // Fetch Client.
+            $original_client_details = $client_details['data'][0];
+            $standard_discount = $original_client_details['standardDiscount'];
+            $custom_selling_price_for_items = $original_client_details['customSellingPriceForItems'][$store_id] ?? [];
+            $standard_profit_margins = $original_client_details['standardProfitMargins'];
+            $disable_federal_taxes = $original_client_details['disableFederalTaxes'];
+            $disable_provincial_taxes = $original_client_details['disableProvincialTaxes'];
+
+            // Reset 
+            $client_details = [];
+            $client_details['standard_discount'] = $standard_discount;
+            $client_details['custom_selling_price_for_items'] = $custom_selling_price_for_items;
+            $client_details['standard_profit_margins'] = $standard_profit_margins;
+            $client_details['disable_federal_taxes'] = $disable_federal_taxes;
+            $client_details['disable_provincial_taxes'] = $disable_provincial_taxes;
+
+            // Remove Item tag
+            $item_ids = array_keys($custom_selling_price_for_items);
+            foreach($item_ids as $item_id) {
+                $custom_selling_price_for_items[$item_id]['identifier'] = Shared::remove_item_tag_from_string($custom_selling_price_for_items[$item_id]['identifier']);
+                $custom_selling_price_for_items[$item_id]['description'] = Shared::remove_item_tag_from_string($custom_selling_price_for_items[$item_id]['description']);
+            }
+
+            // Errored Items.
+            $errored_items = [];
+
+            $identifiers = array_keys($parts_order);
+            $ret_value = Inventory::fetch_item_details_by_identifier($identifiers, 'identifier');
+            if($ret_value['status'] !== true || count($ret_value['data']) < 1) throw new Exception('Unable to fetch Item Details by Identifier');
+            foreach($identifiers as $identifier) {
+                if(isset($ret_value['data'][$identifier])) {
+                    $parts_order[$identifier]['item_details'] = $ret_value['data'][$identifier];
+                }
+                else $errored_items []= $identifier;
+            }
+
+            // Errored Items.
+            if(count($errored_items)) throw new Exception(json_encode($errored_items));
+
+            // Process Parts Order data
+            $details = self::process_parts_order_to_quotation_details($parts_order, $client_details, $custom_selling_price_for_items, $standard_profit_margins);
+            
+            // Quotation Data
+            $quotation = [
+                'transactionType' => QUOTATION,
+                'clientDetails' => $original_client_details,
+                'txnDate' => '',
+                'po' => '',
+                'unitNo' => '',
+                'vin' => '',
+                'driverName' => '',
+                'odometerReading' => '',
+                'trailerNumber' => '',
+                'paymentMethod' => -1,
+                'details' => $details,
+                'storeId' => $store_id,
+                'notes' => '',
+                'restockingFees' => 0,
+                '__lockCounter' => 0,
+                'disableItemEditing' => 0,
+                'disableFederalTaxes' => $disable_federal_taxes,
+                'disableProvincialTaxes' => $disable_provincial_taxes,
+                'earlyPaymentDiscount' => 0,
+                'earlyPaymentPaidWithinDays' => 0,
+                'netAmountDueWithinDays' => 0,
+                'accountNumber' => '',
+                'purchasedBy' => '',
+                'disableCreditTransactions' => 0,
+                'salesRepId' => intval($_SESSION['user_id']),
+            ];
+
+            $details = self::create_quotations($quotation, $db);
+            $quotation_id = null;
+            if($details['status'] == true) $quotation_id = $details['data'];
+            else throw new Exception('Unable to create quotation. Check parts file for invalid Identifier or Quantity.');
+
+            assert_success();
+            $db -> commit();
+            return ['status' => true, 'data' => "Created Quotation #$quotation_id"];
+        }
+        catch(Exception $e) {
+            if($db -> inTransaction()) $db -> rollBack();
             return ['status' => false, 'message' => $e -> getMessage()];
         }
     }

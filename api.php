@@ -234,7 +234,12 @@ if (isset($_POST['action'])) {
             $response = Inventory::item_details_for_transactions($data['search_term']);
             break;
 
-            /* Transactions */
+        /* Process Order File */
+        case Quotations::UPLOAD_CSV:
+            $response = Quotations::process_order_file($data['client_id'] ?? -1, $_FILES);
+            break;
+
+        /* Transactions */
         case Shared::CREATE_TXN:
             $response = handle_transactions($data);
             break;

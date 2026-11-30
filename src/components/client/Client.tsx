@@ -1759,7 +1759,7 @@ const Client = memo(
                             ...AutoSuggestStyle,
                           },
                           placeholder:
-                            `Search clients...` +
+                            `Search client...` +
                             (AUTO_SUGGEST_MIN_INPUT_LENGTH > 1
                               ? `(min ${AUTO_SUGGEST_MIN_INPUT_LENGTH} chars)`
                               : ""),

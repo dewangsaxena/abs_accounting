@@ -975,7 +975,7 @@ const ItemFieldRow = memo(
       }
 
       // Set Base Selling Price
-      details[rowIndex].basePrice = sellingPrice;
+      details[rowIndex].basePrice = toFixed(sellingPrice);
 
       // Set Account
       details[rowIndex].account = event.value.account;

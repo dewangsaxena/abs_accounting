@@ -1,8 +1,9 @@
 import { create } from "zustand";
 import { HTTPService } from "../../service/api-client";
 import { Prices } from "../inventory/itemStore";
-import { DEFAULT_PROFIT_MARGIN_KEY } from "../../shared/config";
+import { CLIENT_APP_VERSION, DEFAULT_PROFIT_MARGIN_KEY } from "../../shared/config";
 import { ProfitMarginIndex } from "../inventory/profitMarginStore";
+import { getAttributeFromSession } from "../../shared/functions";
 
 // Http Service
 const httpService = new HTTPService();
@@ -92,6 +93,7 @@ interface ClientStore extends ClientDetails {
   add: () => any;
   update: () => any;
   reset: () => any;
+  uploadCSV: (files?: any) => any;
 }
 
 /**
@@ -414,4 +416,20 @@ export const clientStore = create<ClientStore>((set, get) => ({
     set({ enforceSelfClientPriceLock: 1});
     set({ sendQuotationsToAdditionalEmailAddresses: 1 });
   },
+  uploadCSV: (files?: any) => {
+    const formData = new FormData();
+    if(files) {
+        let filesCount: number = files.length;
+        for(let i = 0; i < filesCount; ++i) formData.append('files[]', files[i]);
+    }
+
+    // Action
+    formData.append('action', 'client_upload_csv');
+    formData.append('csrf_token', localStorage.getItem("csrfToken") || "");
+    formData.append('session_id', getAttributeFromSession("sessionId"));
+    formData.append('session_token', getAttributeFromSession("sessionToken"));
+    formData.append('app_version', CLIENT_APP_VERSION);
+    formData.append("client_id", get().id?.toString() || "");
+    return httpService.multiPartData(formData);
+  }
 }));

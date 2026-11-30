@@ -17,6 +17,11 @@ class Shared {
     /* Minimum Profit Margin Required */ 
     private const MINIMUM_PROFIT_MARGIN_REQUIRED = 25;
 
+    // Max File Upload Retry Count
+    private const MAX_RETRY_COUNT = 20;
+    private const MAX_FILE_SIZE = 1_048_576 * 1; // 1 MB
+    private const MAX_FILE_SIZE_IN_MB = self::MAX_FILE_SIZE / 1_048_576;
+
     /* Adjust Inventory */ 
     public const ADJUST_INVENTORY_QUANTITY_AND_VALUE = <<<'EOS'
     UPDATE 
@@ -1258,8 +1263,7 @@ class Shared {
                     recipient_email: $recipient_email,
                     recipient_name: $recipient_name,
                     content: $content,
-                    path_to_attachment: $path_to_file,
-                    file_name: $filename,
+                    path_to_attachments: ['path' => $path_to_file, 'filename' => $filename],
                     store_id: $store_id,
                     additional_email_addresses: $additional_email_addresses,
                     is_html: true,
