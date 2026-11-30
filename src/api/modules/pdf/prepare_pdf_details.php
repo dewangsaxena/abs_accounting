@@ -217,6 +217,7 @@ class PrepareDetails_Receipts {
             'client_name' => $details['name'],
             'receipt_items' => $receipt_items, 
             'receipt_items_og' => $items,
+            'cheque_number' => $details['cheque_number'] ?? '',
             'created_timestamp' => Utils::convert_server_str_timestamp_to_localtime(
                 $details['created'],
                 $store_id,
