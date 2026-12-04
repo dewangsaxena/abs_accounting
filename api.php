@@ -46,7 +46,7 @@ if (isset($_GET['action'])) {
             );
         } else {
             CustomerAgedSummary::generate(
-                intval($_GET['storeId']),
+                intval(StoreDetails::CALGARY),
                 null,
                 $_GET['tillDate'],
                 intval($_GET['sortAscending'] ?? 0),
