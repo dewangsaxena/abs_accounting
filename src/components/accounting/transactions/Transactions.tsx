@@ -2556,7 +2556,7 @@ const TransactionHeaderDetails = ({
                       </Box>
                     )}
 
-                  {type === TRANSACTION_TYPES["SI"] &&
+                  {(type === TRANSACTION_TYPES["SI"] || type === TRANSACTION_TYPES["SR"]) &&
                     systemConfigMode !== MODE_WASH && (
                       <Box width="100%">
                         <HStack width="100%">

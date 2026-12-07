@@ -193,6 +193,8 @@ class Shared {
             ]);
         }
         else if($transaction_type === SALES_RETURN) {
+            $response['po'] = Inventory::ITEM_DETAILS_TAG . ($record['po'] ?? '');
+            $response['reference'] = Inventory::ITEM_DETAILS_TAG . ($record['reference'] ?? '');
             $response['restockingFees'] = $record['restocking_fees'];
             $response['initial']['restockingFees'] = $record['restocking_fees'];
         }
