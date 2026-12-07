@@ -101,6 +101,7 @@ export interface TransactionStoreFields {
   unitNo?: string;
   vin?: string;
   driverName?: string;
+  reference?: string;
   odometerReading?: string;
   trailerNumber?: string;
   previousTxnId: number | null;
@@ -171,6 +172,7 @@ export const transactionStore = create<TransactionStore>((set, get) => ({
   unitNo: "",
   vin: "",
   driverName: "",
+  reference: "",
   odometerReading: "",
   trailerNumber: "",
   previousTxnId: null,
@@ -212,6 +214,7 @@ export const transactionStore = create<TransactionStore>((set, get) => ({
     else if (detailName === "unitNo") set({ unitNo: value });
     else if (detailName === "vin") set({ vin: value.trim().toUpperCase() });
     else if (detailName === "driverName") set({ driverName: value });
+    else if (detailName === "reference") set({ reference: value });
     else if (detailName === "odometerReading") set({ odometerReading: value });
     else if (detailName === "trailerNumber") set({ trailerNumber: value });
     else if (detailName === "notes") set({ notes: value });
@@ -403,6 +406,7 @@ export const transactionStore = create<TransactionStore>((set, get) => ({
     set({ unitNo: details.unitNo });
     set({ vin: details.vin });
     set({ driverName: details.driverName });
+    set({ reference: details.reference });
     set({ odometerReading: details.odometerReading });
     set({ trailerNumber: details.trailerNumber });
     set({ previousTxnId: details.previousTxnId });

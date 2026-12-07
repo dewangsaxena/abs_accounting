@@ -2555,6 +2555,37 @@ const TransactionHeaderDetails = ({
                     )}
 
                   {type === TRANSACTION_TYPES["SI"] &&
+                    systemConfigMode !== MODE_WASH && (
+                      <Box width="100%">
+                        <HStack width="100%">
+                          <_Label fontSize="0.7em">REFERENCE:</_Label>
+                          <Box width="75%">
+                            <_Input
+                              defaultValue={purchasedBy}
+                              isReadOnly={isReadOnly || isProcessed}
+                              borderBottomColor={inputConfig.borderColor}
+                              borderBottomWidth={inputConfig.borderWidth}
+                              borderRadius={inputConfig.borderRadius}
+                              size={inputConfig.size}
+                              fontSize={inputConfig.fontSize}
+                              letterSpacing={inputConfig.letterSpacing}
+                              width="100%"
+                              textTransform={"capitalize"}
+                              onBlur={(e: any) => {
+                                if (e && e.target && e.target.value) {
+                                  setProperty(
+                                    "reference",
+                                    e.target.value.trim()
+                                  );
+                                } else setProperty("reference", "");
+                              }}
+                            ></_Input>
+                          </Box>
+                        </HStack>
+                      </Box>
+                    )}
+
+                  {type === TRANSACTION_TYPES["SI"] &&
                     systemConfigMode === MODE_WASH && (
                       <>
                         <Box width="100%">

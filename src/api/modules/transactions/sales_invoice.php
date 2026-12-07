@@ -382,6 +382,9 @@ class SalesInvoice {
         // Driver Name
         $driver_name = isset($data['driverName']) ? ucwords(trim($data['driverName'])) : '';
 
+        // Reference
+        $reference = isset($data['reference']) ? ucwords(trim($data['reference'])) : '';
+
         // Odometer Reading 
         $odometer_reading = isset($data['odometerReading']) ? trim($data['odometerReading']) : '';
 
@@ -414,6 +417,7 @@ class SalesInvoice {
             'unit_no' => $unit_no,
             'po' => $po,
             'driver_name' => $driver_name,
+            'reference' => $reference,
             'odometer_reading' => $odometer_reading,
             'trailer_number' => $trailer_number,
             'account_number' => $account_number,
@@ -689,6 +693,7 @@ class SalesInvoice {
                 notes,
                 sales_rep_id,
                 driver_name,
+                reference,
                 odometer_reading,
                 trailer_number,
                 amount_eligible_for_receipt_discount,
@@ -721,6 +726,7 @@ class SalesInvoice {
                 :notes,
                 :sales_rep_id,
                 :driver_name,
+                :reference,
                 :odometer_reading,
                 :trailer_number,
                 :amount_eligible_for_receipt_discount,
@@ -758,6 +764,7 @@ class SalesInvoice {
                 ':notes' => $validated_details['notes'],
                 ':sales_rep_id' => $data['salesRepId'],
                 ':driver_name' => $validated_details['driver_name'],
+                ':reference' => $validated_details['reference'],
                 ':odometer_reading' => $validated_details['odometer_reading'],
                 ':trailer_number' => $validated_details['trailer_number'],
                 ':amount_eligible_for_receipt_discount' => $amount_eligible_for_receipt_discount,
@@ -1122,6 +1129,7 @@ class SalesInvoice {
                 vin = :vin,
                 notes = :notes,
                 driver_name = :driver_name,
+                reference = :reference,
                 odometer_reading = :odometer_reading,
                 trailer_number = :trailer_number,
                 amount_eligible_for_receipt_discount = :amount_eligible_for_receipt_discount,
@@ -1161,6 +1169,7 @@ class SalesInvoice {
                 ':vin' => $details['vin'],
                 ':notes' => $details['notes'],
                 ':driver_name' => $details['driver_name'],
+                ':reference' => $details['reference'],
                 ':odometer_reading' => $details['odometer_reading'],
                 ':trailer_number' => $details['trailer_number'],
                 ':amount_eligible_for_receipt_discount' => $amount_eligible_for_receipt_discount,
