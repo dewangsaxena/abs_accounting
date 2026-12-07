@@ -504,7 +504,7 @@ const SearchPanel = ({ type, setShowSpinner }: FilterProps) => {
                       : new Date()
                   }
                   onChange={(date: any) => {
-                    setProperty("txnStartDate", date ? date : undefined);
+                    setProperty("txnStartDate", date ? date.toISOString() : undefined);
                   }}
                   closeOnScroll={true}
                   maxDate={new Date()}
@@ -526,7 +526,7 @@ const SearchPanel = ({ type, setShowSpinner }: FilterProps) => {
                     txnEndDate !== undefined ? new Date(txnEndDate) : new Date()
                   }
                   onChange={(date: any) => {
-                    setProperty("txnEndDate", date ? date : undefined);
+                    setProperty("txnEndDate", date ? date.toISOString() : undefined);
                   }}
                   closeOnScroll={true}
                   maxDate={new Date()}
