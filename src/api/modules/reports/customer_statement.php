@@ -236,6 +236,10 @@ class CustomerStatement {
         $txn_filenames = [];
         $customer_statement_filename = null;
         try {
+            // Convert timestamp to dates
+            if(!is_null($from_date)) $from_date = Utils::convert_client_app_timestamp_to_localtime($from_date, $store_id);
+            $till_date = Utils::convert_client_app_timestamp_to_localtime($till_date, $store_id);
+
             // Fetch Customer Statement
             $response = self::fetch_customer_statement(
                 $client_id, 
