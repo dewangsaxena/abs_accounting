@@ -219,7 +219,17 @@ class __GeneratePDF_SI_SR_CN_DN_QT {
         else {
             self::$pdf -> Cell(w:$offset_right_section, h:4, txt: '', border: self::SHOW_BORDER_FOR_DEBUG, ln: 0);
         }
+
+        if(SYSTEM_INIT_MODE == PARTS) {
+            self::$pdf -> SetFont(self::ARIAL, '', 7.5);
+            self::$pdf -> Cell(w: 20, h:4, txt: 'Reference:', border: self::SHOW_BORDER_FOR_DEBUG, ln: 0);
+            $no_of_pages = self::$no_of_pages;
+            self::$pdf -> SetFont(self::COURIER, '', 7.5);
+            self::$pdf -> Cell(w: 0, h:4, txt: self::$details['reference'] ?? '', border: self::SHOW_BORDER_FOR_DEBUG, ln: 1);
+        }
+
         self::$pdf -> SetFont(self::ARIAL, '', 7.5);
+        self::$pdf -> Cell(w: 150, h:4, txt: '', border: self::SHOW_BORDER_FOR_DEBUG, ln: 0);
         self::$pdf -> Cell(w: 20, h:4, txt: 'Page #:', border: self::SHOW_BORDER_FOR_DEBUG, ln: 0);
         $no_of_pages = self::$no_of_pages;
         self::$pdf -> SetFont(self::COURIER, '', 7.5);

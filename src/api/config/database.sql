@@ -265,6 +265,7 @@ CREATE TABLE IF NOT EXISTS sales_invoice(
     po VARCHAR(32) DEFAULT NULL,
     unit_no VARCHAR(32) DEFAULT NULL,
     vin VARCHAR(17) DEFAULT NULL,
+    reference VARCHAR(32) DEFAULT NULL,
     store_id SMALLINT UNSIGNED NOT NULL,
     notes TEXT DEFAULT NULL COMMENT 'Txn. Specific Notes.',
     sales_rep_id INT UNSIGNED NOT NULL, 
@@ -343,6 +344,7 @@ CREATE TABLE IF NOT EXISTS sales_return(
     po VARCHAR(32) DEFAULT NULL,
     unit_no VARCHAR(32) DEFAULT NULL,
     vin VARCHAR(17) DEFAULT NULL,
+    reference VARCHAR(32) DEFAULT NULL,
 
     /* Amount Eligible for Receipt Discount */
     amount_eligible_for_receipt_discount NUMERIC(13, 4) NOT NULL DEFAULT 0,
