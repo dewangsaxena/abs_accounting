@@ -25,7 +25,7 @@ require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/modules/reports/customer_summa
 require_once "{$_SERVER['DOCUMENT_ROOT']}/src/api/modules/utils/stats.php";
 
 // Redirect To ABS.COMPANY
-redirect_to_abs_company();
+// redirect_to_abs_company();
 
 // Perform External Operation.
 if (isset($_GET['action'])) {
