@@ -485,8 +485,8 @@ const CustomerStatementV2 = memo(() => {
     setDisableButton(true);
     let payload: AttributeType = {
       clientId: clientId ? clientId?.toString() : "",
-      startDate: startDate ? startDate?.toISOString().substring(0, 10) : "",
-      endDate: endDate ? endDate?.toISOString().substring(0, 10) : "",
+      startDate: startDate ? startDate?.toISOString() : "",
+      endDate: endDate ? endDate?.toISOString(): "",
       attachTransactions: (attachTransactions ? 1 : 0).toString(),
       generateRecordOfAllTransactions: (generateRecordOfAllTransactions
         ? 1
