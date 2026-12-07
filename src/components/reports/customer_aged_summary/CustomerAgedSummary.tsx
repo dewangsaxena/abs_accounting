@@ -34,7 +34,6 @@ const CustomerAgedSummary = () => {
     const urlWithParam = new URL(APP_HOST + "/api.php");
     urlWithParam.searchParams.append("action", "customer_aged_summary");
     urlWithParam.searchParams.append("storeId", currentStore.toString());
-    console.log(date);
     urlWithParam.searchParams.append("tillDate", date.toISOString());
     urlWithParam.searchParams.append("sortAscending", sortAscending.toString());
     urlWithParam.searchParams.append(
