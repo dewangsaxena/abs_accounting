@@ -187,6 +187,7 @@ class Shared {
                 'unitNo' => Inventory::ITEM_DETAILS_TAG . ($record['unit_no'] ?? ''),
                 'vin' => strlen($record['vin']) === 17 ? self::format_vin($record['vin']) : '',
                 'driverName' => Inventory::ITEM_DETAILS_TAG . ($record['driver_name'] ?? ''),
+                'reference' => Inventory::ITEM_DETAILS_TAG . ($record['reference'] ?? ''),
                 'odometerReading' => $record['odometer_reading'] ?? '',
                 'trailerNumber' => $record['trailer_number'] ?? '',
             ]);

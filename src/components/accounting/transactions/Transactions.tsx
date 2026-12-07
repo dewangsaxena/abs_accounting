@@ -1869,6 +1869,7 @@ const TransactionHeaderDetails = ({
     unitNo,
     vin,
     driverName,
+    reference,
     trailerNumber,
     odometerReading,
     accountNumber,
@@ -1888,6 +1889,7 @@ const TransactionHeaderDetails = ({
       unitNo: state.unitNo,
       vin: state.vin,
       driverName: state.driverName,
+      reference: state.reference,
       trailerNumber: state.trailerNumber,
       odometerReading: state.odometerReading,
       accountNumber: state.accountNumber,
@@ -2561,7 +2563,7 @@ const TransactionHeaderDetails = ({
                           <_Label fontSize="0.7em">REFERENCE:</_Label>
                           <Box width="75%">
                             <_Input
-                              defaultValue={purchasedBy}
+                              defaultValue={reference}
                               isReadOnly={isReadOnly || isProcessed}
                               borderBottomColor={inputConfig.borderColor}
                               borderBottomWidth={inputConfig.borderWidth}

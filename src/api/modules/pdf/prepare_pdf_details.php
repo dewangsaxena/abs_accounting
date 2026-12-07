@@ -155,6 +155,7 @@ class PrepareDetails_SI_SR_CN_DN_QT {
             'vin' => $txn['vin'] ?? '',
             'config_mode' => SYSTEM_INIT_MODE,
             'driver_name' => $txn['driver_name'] ?? '',
+            'reference' => $txn['reference'] ?? '',
             'odometer_reading' => $txn['odometer_reading'] ?? '',
             'trailer_number' => $txn['trailer_number'] ?? '',
             'purchased_by' => $txn['purchased_by'] ?? '',
