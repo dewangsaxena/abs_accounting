@@ -284,7 +284,7 @@ class CustomerAgedSummary {
     public static function fetch_customer_aged_summary(int $store_id, ?string $from_date, string $till_date, int $sort_ascending, int | null $client_id=null, int $exclude_self=0, int $exclude_clients=0, int $omit_credit_records=0): array {
 
         // Till Date
-        self::$till_date = $till_date;
+        self::$till_date = Utils::get_YYYY_mm_dd(Utils::convert_client_app_timestamp_to_localtime($till_date, $store_id));
 
         $params = [ 
             ':store_id' => $store_id,
