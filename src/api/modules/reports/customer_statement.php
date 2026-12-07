@@ -237,7 +237,10 @@ class CustomerStatement {
         $customer_statement_filename = null;
         try {
             // Convert timestamp to dates
-            if(!is_null($from_date)) $from_date = Utils::convert_client_app_timestamp_to_localtime($from_date, $store_id);
+            if(!is_null($from_date) && strlen($from_date) > 0) {
+                // This is because the timestamp from Client does not have time. Just date.
+                $from_date = Utils::get_YYYY_mm_dd($from_date);
+            }
             $till_date = Utils::convert_client_app_timestamp_to_localtime($till_date, $store_id);
 
             // Fetch Customer Statement
